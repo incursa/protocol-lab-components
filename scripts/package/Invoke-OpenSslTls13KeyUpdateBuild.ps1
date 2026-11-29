@@ -84,7 +84,7 @@ echo '$OpenSslSourceSha256  openssl-3.3.0.tar.gz' | sha256sum -c -
 rm -rf openssl-3.3.0
 tar -xzf openssl-3.3.0.tar.gz
 cd openssl-3.3.0
-./Configure linux-x86_64 no-shared no-tests no-asm no-secure-memory >/dev/null
+./Configure linux-x86_64 no-shared no-tests no-asm no-secure-memory no-afalgeng >/dev/null
 make -j`$(nproc) build_sw >/dev/null
 cd /src
 gcc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Iartifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/include implementations/openssl-tls13-key-update/source/main.c artifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/libssl.a artifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/libcrypto.a -pthread -ldl -static -o implementations/openssl-tls13-key-update/source/build/linux-x64/openssl-tls13-key-update
