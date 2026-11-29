@@ -9,12 +9,13 @@ $Root=[IO.Path]::GetFullPath($Root)
 foreach($kind in @('implementation','executor')){
     & (Join-Path $PSScriptRoot Invoke-OpenSslTls13KeyUpdateBuild.ps1) -Kind $kind -RuntimeIdentifier win-x64 -Root $Root|Out-Null
 }
+& (Join-Path $PSScriptRoot Invoke-OpenSslTls13KeyUpdateBuild.ps1) -Kind implementation -RuntimeIdentifier linux-x64 -Root $Root|Out-Null
 $mountRoot=$Root.Replace('\','/')
 $command=@'
-apk add --no-cache build-base openssl-dev=3.5.7-r0 >/dev/null
+apk add --no-cache build-base >/dev/null
 mkdir -p artifacts/key-update-strict
-gcc -std=c11 -O1 -g -Wall -Wextra -Wpedantic -Werror -fanalyzer implementations/openssl-tls13-key-update/source/main.c -lssl -lcrypto -pthread -o artifacts/key-update-strict/target
-gcc -std=c11 -O1 -g -Wall -Wextra -Wpedantic -Werror -fanalyzer executors/openssl-tls13-key-update-executor/source/main.c -lssl -lcrypto -pthread -o artifacts/key-update-strict/executor
+gcc -std=c11 -O1 -g -Wall -Wextra -Wpedantic -Werror -fanalyzer implementations/openssl-tls13-key-update/source/main.c artifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/libssl.a artifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/libcrypto.a -pthread -ldl -static -o artifacts/key-update-strict/target
+gcc -std=c11 -O1 -g -Wall -Wextra -Wpedantic -Werror -fanalyzer executors/openssl-tls13-key-update-executor/source/main.c artifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/libssl.a artifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/libcrypto.a -pthread -ldl -static -o artifacts/key-update-strict/executor
 artifacts/key-update-strict/target --self-test
 artifacts/key-update-strict/executor --self-test
 '@
