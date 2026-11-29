@@ -14,8 +14,8 @@ $mountRoot=$Root.Replace('\','/')
 $command=@'
 apk add --no-cache build-base >/dev/null
 mkdir -p artifacts/key-update-strict
-gcc -std=c11 -O1 -g -Wall -Wextra -Wpedantic -Werror -fanalyzer implementations/openssl-tls13-key-update/source/main.c artifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/libssl.a artifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/libcrypto.a -pthread -ldl -static -o artifacts/key-update-strict/target
-gcc -std=c11 -O1 -g -Wall -Wextra -Wpedantic -Werror -fanalyzer executors/openssl-tls13-key-update-executor/source/main.c artifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/libssl.a artifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/libcrypto.a -pthread -ldl -static -o artifacts/key-update-strict/executor
+gcc -std=c11 -O1 -g -Wall -Wextra -Wpedantic -Werror -fanalyzer -Iartifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/include implementations/openssl-tls13-key-update/source/main.c artifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/libssl.a artifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/libcrypto.a -pthread -ldl -static -o artifacts/key-update-strict/target
+gcc -std=c11 -O1 -g -Wall -Wextra -Wpedantic -Werror -fanalyzer -Iartifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/include executors/openssl-tls13-key-update-executor/source/main.c artifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/libssl.a artifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/libcrypto.a -pthread -ldl -static -o artifacts/key-update-strict/executor
 artifacts/key-update-strict/target --self-test
 artifacts/key-update-strict/executor --self-test
 '@

@@ -87,8 +87,8 @@ cd openssl-3.3.0
 ./Configure linux-x86_64 no-shared no-tests no-asm no-secure-memory >/dev/null
 make -j`$(nproc) build_sw >/dev/null
 cd /src
-gcc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror implementations/openssl-tls13-key-update/source/main.c artifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/libssl.a artifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/libcrypto.a -pthread -ldl -static -o implementations/openssl-tls13-key-update/source/build/linux-x64/openssl-tls13-key-update
-gcc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror executors/openssl-tls13-key-update-executor/source/main.c artifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/libssl.a artifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/libcrypto.a -pthread -ldl -static -o executors/openssl-tls13-key-update-executor/source/build/linux-x64/openssl-tls13-key-update-executor
+gcc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Iartifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/include implementations/openssl-tls13-key-update/source/main.c artifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/libssl.a artifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/libcrypto.a -pthread -ldl -static -o implementations/openssl-tls13-key-update/source/build/linux-x64/openssl-tls13-key-update
+gcc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Iartifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/include executors/openssl-tls13-key-update-executor/source/main.c artifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/libssl.a artifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/libcrypto.a -pthread -ldl -static -o executors/openssl-tls13-key-update-executor/source/build/linux-x64/openssl-tls13-key-update-executor
 implementations/openssl-tls13-key-update/source/build/linux-x64/openssl-tls13-key-update --self-test
 executors/openssl-tls13-key-update-executor/source/build/linux-x64/openssl-tls13-key-update-executor --self-test
 "@
