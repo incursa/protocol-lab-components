@@ -109,6 +109,26 @@ try {
     if (($evidenceManifest -join "`n") -cne ($permutedEvidenceManifest -join "`n")) {
         throw 'License evidence bytes changed when dependency discovery order changed.'
     }
+
+    $releaseIntentPath = Join-Path $PSScriptRoot '../../release/release-intents/2026-12-02-quic-go-raw-load-license-evidence.json'
+    $releaseIntent = Get-Content -LiteralPath $releaseIntentPath -Raw | ConvertFrom-Json
+    $requiredScope = @(
+        'component:quic-go-raw-load',
+        'package:org.protocol-lab.components.executor.quic-go-raw-load@0.1.15',
+        'evidence:go-third-party-license-index'
+    )
+    $requiredGates = @(
+        'picoquic/native third-party-license evidence',
+        'applicable licensing approval',
+        'applicable release approval'
+    )
+    if ($releaseIntent.classification -ne 'no-release' -or
+        $releaseIntent.status -ne 'pre-release' -or
+        @($releaseIntent.components).Count -ne 0 -or
+        @($requiredScope | Where-Object { $_ -notin @($releaseIntent.changeScope) }).Count -ne 0 -or
+        @($requiredGates | Where-Object { $_ -notin @($releaseIntent.remainingGates) }).Count -ne 0) {
+        throw 'The quic-go raw-load 0.1.15 candidate is not covered by its required no-release/pre-release classification and remaining gates.'
+    }
     foreach ($module in @($index.modules)) {
         if ([string]::IsNullOrWhiteSpace([string]$module.licenseExpression) -or
             [string]::IsNullOrWhiteSpace([string]$module.source) -or
