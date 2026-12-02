@@ -87,7 +87,22 @@ if (Test-Path -LiteralPath $Destination) {
 New-Item -ItemType Directory -Force -Path $Destination | Out-Null
 
 $indexModules = @()
-foreach ($module in @($modules.Values | Sort-Object path, version)) {
+$normalizedModules = @(
+    foreach ($module in $modules.Values) {
+        [pscustomobject]@{
+            path = [string]$module.path
+            version = [string]$module.version
+            root = [string]$module.root
+            expected = $module.expected
+        }
+    }
+)
+$sortedModules = @(
+    $normalizedModules | Sort-Object `
+        @{ Expression = { $_.path }; Ascending = $true }, `
+        @{ Expression = { $_.version }; Ascending = $true }
+)
+foreach ($module in $sortedModules) {
     $licenseFiles = @(
         Get-ChildItem -LiteralPath $module.root -File -Force -ErrorAction SilentlyContinue |
             Where-Object { $_.Name -match '^(LICENSE|LICENCE|COPYING|NOTICE|COPYRIGHT)(\..*)?$' } |

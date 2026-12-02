@@ -77,6 +77,38 @@ try {
     if (@($index.modules).Count -ne 2) {
         throw 'License index must contain both resolved non-standard-library modules.'
     }
+    $expectedModuleOrder = @('github.com/quic-go/quic-go', 'golang.org/x/crypto')
+    if ((@($index.modules.module) -join ',') -ne ($expectedModuleOrder -join ',')) {
+        throw "License index modules are not in canonical path order: $(@($index.modules.module) -join ', ')"
+    }
+
+    $permutedDestination = Join-Path $testRoot 'package/permuted-third-party-licenses'
+    & $helperPath -SourceRoot $sourceRoot -Destination $permutedDestination -ToolchainPath $toolchainPath -RuntimeIdentifier win-x64 -DependencyRecords @($records[1], $records[0])
+    $permutedIndexPath = Join-Path $permutedDestination 'index.json'
+    $indexBytes = [IO.File]::ReadAllBytes($indexPath)
+    $permutedIndexBytes = [IO.File]::ReadAllBytes($permutedIndexPath)
+    if (-not [Linq.Enumerable]::SequenceEqual[byte]($indexBytes, $permutedIndexBytes)) {
+        throw 'License index bytes changed when dependency discovery order changed.'
+    }
+    $evidenceManifest = @(
+        Get-ChildItem -LiteralPath $destination -Recurse -File |
+            ForEach-Object {
+                $relativePath = [IO.Path]::GetRelativePath($destination, $_.FullName).Replace([IO.Path]::DirectorySeparatorChar, '/')
+                "$relativePath|$((Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash)"
+            } |
+            Sort-Object
+    )
+    $permutedEvidenceManifest = @(
+        Get-ChildItem -LiteralPath $permutedDestination -Recurse -File |
+            ForEach-Object {
+                $relativePath = [IO.Path]::GetRelativePath($permutedDestination, $_.FullName).Replace([IO.Path]::DirectorySeparatorChar, '/')
+                "$relativePath|$((Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash)"
+            } |
+            Sort-Object
+    )
+    if (($evidenceManifest -join "`n") -cne ($permutedEvidenceManifest -join "`n")) {
+        throw 'License evidence bytes changed when dependency discovery order changed.'
+    }
     foreach ($module in @($index.modules)) {
         if ([string]::IsNullOrWhiteSpace([string]$module.licenseExpression) -or
             [string]::IsNullOrWhiteSpace([string]$module.source) -or
