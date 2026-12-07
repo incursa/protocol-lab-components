@@ -88,7 +88,10 @@ function ConvertTo-DeterministicJsonValue {
     }
 
     if ($Value -is [System.Collections.IEnumerable] -and -not ($Value -is [string])) {
-        return @($Value | ForEach-Object { ConvertTo-DeterministicJsonValue -Value $_ })
+        # Return the array as one pipeline object. Without the unary comma,
+        # PowerShell collapses empty and single-item arrays before ConvertTo-Json,
+        # changing [] to null and [value] to value in packaged manifests.
+        return ,@($Value | ForEach-Object { ConvertTo-DeterministicJsonValue -Value $_ })
     }
 
     return $Value
