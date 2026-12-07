@@ -454,7 +454,14 @@ fn material_path(variable: &str, relative: &str) -> PathBuf {
 }
 
 fn sha256(value: &[u8]) -> String {
-    format!("{:x}", Sha256::digest(value))
+    use std::fmt::Write as _;
+
+    let digest = Sha256::digest(value);
+    let mut encoded = String::with_capacity(digest.len() * 2);
+    for byte in digest {
+        write!(&mut encoded, "{byte:02x}").expect("writing to a String is infallible");
+    }
+    encoded
 }
 
 #[cfg(test)]
