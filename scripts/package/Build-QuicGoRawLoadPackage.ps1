@@ -11,6 +11,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 function ConvertFrom-RuntimeIdentifier {
     param([Parameter(Mandatory)][string]$RuntimeIdentifier)
@@ -101,6 +102,12 @@ Copy-Item -LiteralPath $sourceToolchain -Destination (Join-Path $packageRoot 'to
 Copy-Item -LiteralPath $sourceExecutePs1 -Destination (Join-Path $packageRoot 'execute.ps1') -Force
 Copy-Item -LiteralPath $sourceExecuteSh -Destination (Join-Path $packageRoot 'execute.sh') -Force
 
+& (Join-Path $PSScriptRoot 'Copy-GoThirdPartyLicenses.ps1') `
+    -SourceRoot $sourceRoot `
+    -Destination (Join-Path $packageRoot 'third-party-licenses') `
+    -ToolchainPath $sourceToolchain `
+    -RuntimeIdentifier $RuntimeIdentifier
+
 $executionManifest = Get-Content -LiteralPath $sourceInternalManifest -Raw | ConvertFrom-Json
 $executionManifest.environments = @(
     [ordered]@{
@@ -129,3 +136,34 @@ $executionManifest | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath (Join-P
     -BuildConfiguration Release `
     -RuntimeIdentifier $RuntimeIdentifier `
     -PreparedPackageRoot
+
+$archive = $null
+try {
+    $archive = [System.IO.Compression.ZipFile]::OpenRead($artifactPath)
+    $indexEntry = $archive.GetEntry('third-party-licenses/index.json')
+    if (-not $indexEntry) {
+        throw "Package archive '$artifactPath' is missing third-party-licenses/index.json."
+    }
+    $reader = [System.IO.StreamReader]::new($indexEntry.Open())
+    try {
+        $licenseIndex = $reader.ReadToEnd() | ConvertFrom-Json
+    }
+    finally {
+        $reader.Dispose()
+    }
+    foreach ($module in @($licenseIndex.modules)) {
+        if ([string]::IsNullOrWhiteSpace([string]$module.licenseExpression)) {
+            throw "Package archive '$artifactPath' has no SPDX license expression for $($module.module)."
+        }
+        foreach ($licenseFile in @($module.licenseFiles)) {
+            if (-not $archive.GetEntry("third-party-licenses/$licenseFile")) {
+                throw "Package archive '$artifactPath' is missing license file '$licenseFile'."
+            }
+        }
+    }
+}
+finally {
+    if ($null -ne $archive) {
+        $archive.Dispose()
+    }
+}
