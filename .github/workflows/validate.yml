@@ -6,6 +6,9 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   documentation:
     runs-on: ubuntu-latest
@@ -43,6 +46,8 @@ jobs:
 
   component-aware-selection:
     runs-on: ubuntu-latest
+    outputs:
+      windows-rustls: ${{ steps.selection.outputs.windows-rustls }}
 
     steps:
       - name: Checkout
@@ -59,27 +64,102 @@ jobs:
         uses: actions/setup-go@v7
         with:
           go-version: 1.26.x
+          cache-dependency-path: |
+            implementations/quic-go-http3/go.sum
+            executors/quic-go-raw-load/source/go.sum
 
-      - name: Resolve changed paths
+      - name: Resolve component selection
+        id: selection
         shell: pwsh
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE_SHA: ${{ github.event.before }}
         run: |
-          $ErrorActionPreference = 'Stop'
-          if ('${{ github.event_name }}' -eq 'pull_request') {
-            $paths = @(git diff --name-only 'origin/${{ github.base_ref }}...HEAD')
+          if ($env:GITHUB_EVENT_NAME -eq 'pull_request') {
+            $paths = @(git diff --name-only "origin/$env:BASE_REF...HEAD")
           }
-          elseif ('${{ github.event_name }}' -eq 'push') {
-            $paths = @(git diff --name-only '${{ github.event.before }}' '${{ github.sha }}')
+          elseif ($env:BEFORE_SHA -match '^0{40}$') {
+            $paths = @(git ls-tree -r --name-only HEAD)
           }
-          else { $paths = @() }
-          $paths | Set-Content -LiteralPath .component-release-changed-paths.txt -Encoding utf8NoBOM
+          else {
+            $paths = @(git diff --name-only $env:BEFORE_SHA HEAD)
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'Could not resolve changed component paths.' }
+          Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'component-release-changed-paths.txt') -Value $paths
+          $selection = ./scripts/package/Get-ProtocolLabComponentReleaseSelection.ps1 -ChangedPath $paths | ConvertFrom-Json
+          $rustls = $selection.selectedComponents.componentId -like 'rustls-tls13*'
+          $smokeChanged = $paths -contains '.github/workflows/validate.yml' -or
+            $paths -contains 'scripts/package/Test-RustlsWindowsPackages.ps1' -or
+            $paths -contains 'scripts/package/Test-Tls13EarlyDataThreePackageSmoke.ps1' -or
+            $paths -contains 'release/component-graph.v1.json'
+          "windows-rustls=$(([bool]($rustls -or $smokeChanged)).ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+          "linux-rustls=$(([bool]($rustls -and -not $selection.fullBuildDryRunRequired)).ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+
+      - name: Set up Rust for selected Linux packages
+        if: steps.selection.outputs.linux-rustls == 'true'
+        shell: bash
+        run: |
+          rustup toolchain install stable --profile minimal --target x86_64-unknown-linux-musl
+          rust_sysroot="$(rustc +stable --print sysroot)"
+          rust_host="$(rustc +stable -vV | sed -n 's/^host: //p')"
+          rust_lld="$rust_sysroot/lib/rustlib/$rust_host/bin/rust-lld"
+          test -x "$rust_lld"
+          echo "CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER=$rust_lld" >> "$GITHUB_ENV"
 
       - name: Validate and build graph-selected components (dry-run release)
         shell: pwsh
         run: |
-          $paths = @(Get-Content -LiteralPath .component-release-changed-paths.txt -ErrorAction SilentlyContinue | Where-Object { $_ })
-          ./scripts/package/Invoke-ProtocolLabComponentSelectedBuilds.ps1 -ChangedPath $paths
+          $paths = @(Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'component-release-changed-paths.txt'))
+          ./scripts/package/Invoke-ProtocolLabComponentSelectedBuilds.ps1 -ChangedPath $paths -RustlsRuntimeIdentifier linux-x64
 
       - name: Record component selection
         shell: pwsh
         run: |
           Get-ChildItem -LiteralPath artifacts/packages -File -Filter '*.plabpkg' -ErrorAction SilentlyContinue | Select-Object FullName, Length
+
+  rustls-windows-package-smoke:
+    needs: component-aware-selection
+    if: needs.component-aware-selection.outputs.windows-rustls == 'true'
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up the Windows GNU Rust toolchain
+        shell: pwsh
+        run: |
+          $target = 'x86_64-pc-windows-gnu'
+          rustup toolchain install "stable-$target" --profile minimal
+          if ($LASTEXITCODE -ne 0) { throw 'Could not install the Windows GNU Rust toolchain.' }
+          rustc "+stable-$target" -vV
+          if ($LASTEXITCODE -ne 0) { throw 'Could not run the Windows GNU Rust compiler.' }
+          $gcc = (Get-Command gcc.exe -CommandType Application -ErrorAction Stop).Source
+          $gccTarget = & $gcc -dumpmachine
+          if ($LASTEXITCODE -ne 0 -or $gccTarget -ne 'x86_64-w64-mingw32') {
+            throw "The runner needs an x64 MinGW linker. Observed target: $gccTarget"
+          }
+          "CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=$gcc" >> $env:GITHUB_ENV
+
+      - name: Build Windows packages and scenario fixture
+        shell: pwsh
+        run: |
+          ./scripts/package/Build-RustlsTls13ImplementationPackage.ps1 -RuntimeIdentifier win-x64
+          ./scripts/package/Build-RustlsTls13EarlyDataImplementationPackage.ps1 -RuntimeIdentifier win-x64
+          ./scripts/package/Build-RustlsTls13EarlyDataExecutorPackage.ps1 -RuntimeIdentifier win-x64
+          ./scripts/package/Build-Tls13HandshakePerformanceScenarioPackage.ps1
+
+      - name: Smoke-test the extracted Windows packages
+        shell: pwsh
+        run: ./scripts/package/Test-RustlsWindowsPackages.ps1
+
+      - name: Upload Windows package and smoke evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rustls-windows-package-smoke
+          path: |
+            artifacts/packages/*.plabpkg
+            artifacts/packages/*.plabpkg.build-attestation.json
+            artifacts/rustls-windows-smoke/**/*.log
+            artifacts/rustls-windows-smoke/**/*proof.json
