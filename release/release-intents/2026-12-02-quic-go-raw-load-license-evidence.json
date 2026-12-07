@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "protocol-lab.release-intent.v1",
+  "id": "2026-12-02-quic-go-raw-load-license-evidence",
+  "classification": "no-release",
+  "status": "pre-release",
+  "components": [],
+  "reason": "This change qualifies deterministic Go third-party-license evidence for the quic-go raw-load 0.1.15 candidate only. It does not authorize package publication or admission and does not establish complete licensing authority.",
+  "changeScope": [
+    "component:quic-go-raw-load",
+    "package:org.protocol-lab.components.executor.quic-go-raw-load@0.1.15",
+    "evidence:go-third-party-license-index"
+  ],
+  "remainingGates": [
+    "picoquic/native third-party-license evidence",
+    "applicable licensing approval",
+    "applicable release approval"
+  ],
+  "createdAt": "2026-12-02"
+}
