@@ -37,6 +37,10 @@ jobs:
         shell: pwsh
         run: ./scripts/package/Validate-ProtocolLabComponentManifests.ps1
 
+      - name: Validate Go third-party license packaging
+        shell: pwsh
+        run: ./scripts/package/Test-GoThirdPartyLicenses.ps1
+
   component-aware-selection:
     runs-on: ubuntu-latest
 
