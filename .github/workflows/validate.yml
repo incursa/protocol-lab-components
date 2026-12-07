@@ -134,12 +134,14 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Could not install the Windows GNU Rust toolchain.' }
           rustc "+stable-$target" -vV
           if ($LASTEXITCODE -ne 0) { throw 'Could not run the Windows GNU Rust compiler.' }
-          $gcc = (Get-Command gcc.exe -CommandType Application -ErrorAction Stop).Source
+          $gcc = Join-Path $env:SystemDrive 'mingw64/bin/gcc.exe'
+          if (-not (Test-Path -LiteralPath $gcc -PathType Leaf)) { throw 'The runner MinGW linker is missing.' }
           $gccTarget = & $gcc -dumpmachine
           if ($LASTEXITCODE -ne 0 -or $gccTarget -ne 'x86_64-w64-mingw32') {
             throw "The runner needs an x64 MinGW linker. Observed target: $gccTarget"
           }
           "CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=$gcc" >> $env:GITHUB_ENV
+          Split-Path -Parent $gcc >> $env:GITHUB_PATH
 
       - name: Build Windows packages and scenario fixture
         shell: pwsh
