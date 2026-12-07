@@ -3,6 +3,7 @@ param(
     [Parameter(Mandatory)][AllowEmptyCollection()][string[]]$ChangedPath,
     [string]$Root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path,
     [string]$GraphPath = (Join-Path $Root 'release/component-graph.v1.json'),
+    [ValidateSet('linux-x64')][string]$RustlsRuntimeIdentifier,
     [switch]$SkipBuild
 )
 
@@ -23,6 +24,11 @@ elseif (-not $SkipBuild) {
         $scriptPath = Join-Path $Root $component.script
         Write-Host "Building selected component $($component.componentId) with $($component.script)."
         $buildArguments = @($component.arguments | Where-Object { $null -ne $_ })
+        if ($RustlsRuntimeIdentifier -and $component.componentId -like 'rustls-tls13*') {
+            $buildArguments = @($buildArguments | ForEach-Object {
+                if ($_ -eq 'win-x64') { $RustlsRuntimeIdentifier } else { $_ }
+            })
+        }
         & $scriptPath @buildArguments -Root $Root
         if ($LASTEXITCODE -ne 0) { throw "Selected component build failed for '$($component.componentId)'." }
     }
