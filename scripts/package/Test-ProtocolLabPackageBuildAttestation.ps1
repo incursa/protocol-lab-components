@@ -95,6 +95,24 @@ try {
     else {
         throw "Unsupported embedded package build provenance schema '$($embedded.schemaVersion)'."
     }
+
+    $internalManifestEntry = $archive.Entries |
+        Where-Object FullName -eq 'protocol-lab.internal.json' |
+        Select-Object -First 1
+    if ($null -ne $internalManifestEntry) {
+        $internalReader = [System.IO.StreamReader]::new($internalManifestEntry.Open())
+        try { $internalManifest = $internalReader.ReadToEnd() | ConvertFrom-Json } finally { $internalReader.Dispose() }
+
+        if (-not ($internalManifest.environments -is [System.Array])) {
+            throw 'Packaged internal manifest environments must remain a JSON array.'
+        }
+
+        foreach ($environment in @($internalManifest.environments)) {
+            if (-not ($environment.entrypoint.arguments -is [System.Array])) {
+                throw "Packaged internal manifest entrypoint arguments must remain a JSON array for $($environment.os)/$($environment.arch)."
+            }
+        }
+    }
 }
 finally {
     $archive.Dispose()
