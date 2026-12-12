@@ -108,7 +108,7 @@ jobs:
             artifacts/packages/package-validation-summary.md
 
       - name: Create GitHub release
-        if: ${{ inputs.dry_run == false }}
+        if: vars.SIGNED_RELEASES_ONLY != 'true' && (inputs.dry_run == false)
         env:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
