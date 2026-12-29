@@ -9,8 +9,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $artifactRoot = if ([IO.Path]::IsPathRooted($OutputRoot)) { $OutputRoot } else { Join-Path $PSScriptRoot $OutputRoot }
 New-Item -ItemType Directory -Force -Path $artifactRoot | Out-Null
-$shell = "set -euo pipefail; mkdir -p /tmp/www /tmp/certs /logs; printf 'lsquic-http3-peer\n' >/tmp/www/index.html; openssl req -x509 -newkey rsa:2048 -nodes -subj /CN=localhost -days 3650 -keyout /tmp/certs/priv.key -out /tmp/certs/cert.pem >/logs/openssl.stdout 2>/logs/openssl.stderr; exec /usr/bin/http_server -o version=h3 -c localhost,/tmp/certs/cert.pem,/tmp/certs/priv.key -c host.docker.internal,/tmp/certs/cert.pem,/tmp/certs/priv.key -c plab-worker-sut-01,/tmp/certs/cert.pem,/tmp/certs/priv.key -c plab-worker-load-01,/tmp/certs/cert.pem,/tmp/certs/priv.key -c 10.50.0.11,/tmp/certs/cert.pem,/tmp/certs/priv.key -c 10.50.0.12,/tmp/certs/cert.pem,/tmp/certs/priv.key -s 0.0.0.0:4433 -r /tmp/www -L info"
-$args = @('run', '--rm', '-p', "${Port}:4433/udp", '--entrypoint', 'bash', $Image, '-lc', $shell)
+$shell = "set -euo pipefail; mkdir -p /tmp/www /tmp/certs /logs; printf 'lsquic-http3-peer\n' >/tmp/www/index.html; openssl req -x509 -newkey rsa:2048 -nodes -subj /CN=localhost -days 3650 -keyout /tmp/certs/priv.key -out /tmp/certs/cert.pem >/logs/openssl.stdout 2>/logs/openssl.stderr; exec /usr/bin/http_server -o version=h3 -c localhost,/tmp/certs/cert.pem,/tmp/certs/priv.key -c host.docker.internal,/tmp/certs/cert.pem,/tmp/certs/priv.key -c `"`${PLAB_SERVER_NAME:-peer.plab.test},/tmp/certs/cert.pem,/tmp/certs/priv.key`" -s 0.0.0.0:4433 -r /tmp/www -L info"
+$args = @('run', '--rm', '-e', 'PLAB_SERVER_NAME', '-p', "${Port}:4433/udp", '--entrypoint', 'bash', $Image, '-lc', $shell)
 Set-Content -LiteralPath (Join-Path $artifactRoot 'command.txt') -Value ('docker ' + ($args -join ' '))
 if ($PlanOnly) {
     [ordered]@{ status = 'planned'; image = $Image; port = $Port } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $artifactRoot 'result.json')

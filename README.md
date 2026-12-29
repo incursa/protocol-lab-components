@@ -216,7 +216,7 @@ an unmodified digest-pinned upstream container with config/static fixtures;
 the HTTP/2 h2c variant is executor-backed, while its separate TLS/ALPN variant
 remains validation-unavailable until a compatible exact executor exists.
 
-Incursa raw QUIC implementation packages remain implementation-owned by `quic-dotnet`. This repository packages the reusable raw QUIC scenario and executor pieces so controller jobs do not have to source them from local `protocol-lab-internal` scripts. The `quic-go-raw` package is a separate ecosystem target package and initially advertises only `quic.transport.stream-throughput.1mb` and `quic.transport.multiplex.100x64kb`.
+Incursa distributes its raw QUIC implementations separately. This repository packages the reusable raw QUIC scenario and executor packages. The `quic-go-raw` package is a separate ecosystem target package and initially advertises only `quic.transport.stream-throughput.1mb` and `quic.transport.multiplex.100x64kb`.
 
 The h3spec/QPACK and RFC9220 WebSocket scenario packs are declarative controller selection packs. They bind the focused suites to `h3spec-http3-qpack` and `aioquic-rfc9220-websocket` respectively so live package-backed jobs do not inherit unrelated managed HTTP/3 load suites.
 

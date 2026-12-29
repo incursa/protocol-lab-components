@@ -7,9 +7,9 @@ This plan changes component selection and future package provenance in
 authority from:
 
 - `protocol-lab`, which owns public package and contract compatibility;
-- `protocol-lab-internal`, which owns immutable package admission and runner
+- the runner, which owns immutable package admission and runner
   provenance; and
-- `protocol-lab-site`, which renders immutable package provenance from public
+- the public report viewer, which renders immutable package provenance from public
   reports.
 
 Existing package archives, attestations, controller records, public reports,
