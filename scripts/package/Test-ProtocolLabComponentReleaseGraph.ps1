@@ -52,7 +52,8 @@ foreach ($component in @($graph.components)) {
 }
 
 if ($errors.Count -gt 0) { throw ($errors -join [Environment]::NewLine) }
-$allManifestCount = @(Get-ChildItem -LiteralPath $Root -Recurse -File -Filter 'protocol-lab-package.json' | Where-Object { $_.FullName -notmatch '[\\/](artifacts|packages)[\\/]' }).Count
+$allManifestCount = @(Get-ChildItem -LiteralPath $Root -Recurse -File -Filter 'protocol-lab-package.json' |
+    Where-Object { [IO.Path]::GetRelativePath($Root, $_.FullName) -notmatch '(^|[\\/])(artifacts|packages)[\\/]' }).Count
 [ordered]@{
     schemaVersion = 'protocol-lab.component-graph-validation.v1'
     status = 'passed'

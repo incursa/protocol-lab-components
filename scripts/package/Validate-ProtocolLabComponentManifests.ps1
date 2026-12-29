@@ -8,26 +8,10 @@ $ErrorActionPreference = 'Stop'
 function Test-IsIgnoredPath {
     param([Parameter(Mandatory)][string]$Path)
 
-    return $Path -match '[\\/](artifacts|packages|bin|obj)[\\/]'
+    return $Path -match '(^|[\\/])(artifacts|packages|bin|obj)[\\/]'
 }
 
-function Test-RelativePackagePath {
-    param([AllowNull()][string]$Path)
-
-    if ([string]::IsNullOrWhiteSpace($Path)) {
-        return $false
-    }
-
-    if ([System.IO.Path]::IsPathRooted($Path)) {
-        return $false
-    }
-
-    if ($Path -match '^[A-Za-z][A-Za-z0-9+.-]*:') {
-        return $false
-    }
-
-    return -not ($Path -split '[\\/]' | Where-Object { $_ -eq '..' })
-}
+. (Join-Path $PSScriptRoot "PackagePaths.ps1")
 
 function Test-Token {
     param([AllowNull()][string]$Value)
@@ -60,13 +44,13 @@ function Test-AllowedProperties {
     }
 }
 
-$publicManifestFiles = Get-ChildItem -LiteralPath $Root -Recurse -Filter 'protocol-lab-package.json' |
-    Where-Object { -not (Test-IsIgnoredPath -Path $_.FullName) } |
-    Sort-Object FullName
+$publicManifestFiles = @(Get-ChildItem -LiteralPath $Root -Recurse -Filter 'protocol-lab-package.json' |
+    Where-Object { -not (Test-IsIgnoredPath -Path ([IO.Path]::GetRelativePath($Root, $_.FullName))) } |
+    Sort-Object FullName)
 
-$internalManifestFiles = Get-ChildItem -LiteralPath $Root -Recurse -Filter 'protocol-lab.internal.json' |
-    Where-Object { -not (Test-IsIgnoredPath -Path $_.FullName) } |
-    Sort-Object FullName
+$internalManifestFiles = @(Get-ChildItem -LiteralPath $Root -Recurse -Filter 'protocol-lab.internal.json' |
+    Where-Object { -not (Test-IsIgnoredPath -Path ([IO.Path]::GetRelativePath($Root, $_.FullName))) } |
+    Sort-Object FullName)
 
 if (-not $publicManifestFiles) {
     throw "No protocol-lab-package.json files found under $Root."
@@ -162,7 +146,7 @@ foreach ($file in $publicManifestFiles) {
         $errors.Add("$($file.FullName): kind must be 'implementation', 'test-executor', 'scenario-pack', or 'toolchain'.")
     }
 
-    if ($null -eq $manifest.entryManifests -or $manifest.entryManifests -is [string]) {
+    if ($manifest.entryManifests -isnot [array]) {
         $errors.Add("$($file.FullName): entryManifests must be an array.")
     }
     else {
@@ -173,7 +157,7 @@ foreach ($file in $publicManifestFiles) {
 
         foreach ($entryManifest in $entryManifests) {
             $entryPath = [string]$entryManifest
-            if (-not (Test-RelativePackagePath -Path $entryPath)) {
+            if (-not (Test-RelativePackagePath -Path $entryManifest -BaseDirectory $file.DirectoryName)) {
                 $errors.Add("$($file.FullName): entry manifest path '$entryPath' must be package-relative and must not traverse upward.")
                 continue
             }
@@ -333,7 +317,7 @@ foreach ($file in $publicManifestFiles) {
             }
             foreach ($coveragePathValue in $coveragePaths) {
                 $coveragePath = [string]$coveragePathValue
-                if (-not (Test-RelativePackagePath -Path $coveragePath) -or $coveragePath -notmatch '^specifications/') {
+                if (-not (Test-RelativePackagePath -Path $coveragePathValue -BaseDirectory $file.DirectoryName) -or $coveragePath -notmatch '^specifications/') {
                     $errors.Add("$($file.FullName): specification coverage path '$coveragePath' must be package-relative and under specifications/.")
                     continue
                 }
@@ -431,7 +415,7 @@ foreach ($file in $internalManifestFiles) {
             }
 
             $entrypointPath = [string]$environment.entrypoint.path
-            if (-not (Test-RelativePackagePath -Path $entrypointPath)) {
+            if (-not (Test-RelativePackagePath -Path $environment.entrypoint.path -BaseDirectory $file.DirectoryName)) {
                 $errors.Add("$($file.FullName): environment '$environmentLabel' entrypoint path '$entrypointPath' must be package-relative and must not traverse upward.")
             }
 
@@ -442,7 +426,7 @@ foreach ($file in $internalManifestFiles) {
             if ([string]::IsNullOrWhiteSpace([string]$environment.entrypoint.workingDirectory)) {
                 $errors.Add("$($file.FullName): environment '$environmentLabel' entrypoint is missing workingDirectory.")
             }
-            elseif (-not (Test-RelativePackagePath -Path ([string]$environment.entrypoint.workingDirectory))) {
+            elseif ($environment.entrypoint.workingDirectory -ne "." -and -not (Test-RelativePackagePath -Path $environment.entrypoint.workingDirectory -BaseDirectory $file.DirectoryName)) {
                 $errors.Add("$($file.FullName): environment '$environmentLabel' workingDirectory '$($environment.entrypoint.workingDirectory)' must be package-relative and must not traverse upward.")
             }
         }

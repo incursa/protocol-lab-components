@@ -42,7 +42,7 @@ if ([string]$attestation.source.commitSha -notmatch '^[0-9a-fA-F]{40,64}$') {
     throw "Package source commit SHA is malformed."
 }
 
-if ([string]$attestation.package.sha256 -notmatch '^[0-9a-fA-F]{64}$') {
+if ($attestation.package.sha256 -isnot [string] -or $attestation.package.sha256 -notmatch '\A[0-9a-fA-F]{64}\z') {
     throw "Package SHA-256 is malformed."
 }
 
@@ -58,8 +58,10 @@ if ($actualHash -ne ([string]$attestation.package.sha256).ToLowerInvariant()) {
 }
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
+. (Join-Path $PSScriptRoot "PackagePaths.ps1")
 $archive = [System.IO.Compression.ZipFile]::OpenRead($actualPackagePath)
 try {
+    Assert-PackageArchivePaths $archive
     $entry = $archive.Entries | Where-Object FullName -eq 'package-build-provenance.json' | Select-Object -First 1
     if ($null -eq $entry) {
         throw 'Package does not contain package-build-provenance.json.'
@@ -108,6 +110,11 @@ try {
         }
 
         foreach ($environment in @($internalManifest.environments)) {
+            $entrypoint = $environment.entrypoint
+            if (!(Test-RelativePackagePath $entrypoint.path) -or
+                ($entrypoint.workingDirectory -ne "." -and !(Test-RelativePackagePath $entrypoint.workingDirectory))) {
+                throw "Unsafe archive entrypoint path or working directory."
+            }
             if (-not ($environment.entrypoint.arguments -is [System.Array])) {
                 throw "Packaged internal manifest entrypoint arguments must remain a JSON array for $($environment.os)/$($environment.arch)."
             }
