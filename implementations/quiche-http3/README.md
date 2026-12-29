@@ -1,6 +1,6 @@
 # quiche HTTP/3 Implementation Wrapper
 
-`quiche-http3` packages the Docker-backed quiche client/server image used by the `quic-dotnet` HTTP/3 external interop lane.
+`quiche-http3` packages the Docker-backed quiche client/server image used by the HTTP/3 external interop lane.
 
 ## Declared Coverage
 
@@ -16,16 +16,16 @@
 - Base image: `cloudflare/quiche:latest`
 - Base image ID: `sha256:9f53591499834ffd0d74eae3a67baafec3f9233725cc565852ca13139bdf3b8c`
 - Base repo digest: `cloudflare/quiche@sha256:9f53591499834ffd0d74eae3a67baafec3f9233725cc565852ca13139bdf3b8c`
-- Source evidence: `C:\src\incursa\quic-dotnet\.artifacts\http3-external\20260619T184606Z\peer-tool-manifest.json`
+- Historical source run: `interop-20260619T184606Z`
 
 ## Scenario Evidence
 
 | External row | Scenarios | Status | Evidence |
 | --- | --- | --- | --- |
-| `quiche-client__incursa-server` | `get-small`, `not-found`, `get-large`, `many-headers` | pass | `C:\src\incursa\quic-dotnet\.artifacts\http3-external\20260619T125600Z` |
-| `quiche-client__incursa-server` | `get-empty`, `split-data` | pass | `C:\src\incursa\quic-dotnet\.artifacts\http3-external\20260619T130112Z` |
-| `incursa-client__quiche-server` | `get-empty`, `get-large` | pass | `C:\src\incursa\quic-dotnet\.artifacts\http3-external\20260619T130112Z`, `C:\src\incursa\quic-dotnet\.artifacts\http3-external\20260619T125037Z` |
-| `incursa-client__quiche-server` | `get-small`, `not-found` | pass after earlier peer-server exits | latest passing proof exists under `C:\src\incursa\quic-dotnet\.artifacts\http3-external\20260619T124926Z`; earlier blocker was `peer server exited before client run` in `20260619T124803Z` |
+| `quiche-client__incursa-server` | `get-small`, `not-found`, `get-large`, `many-headers` | pass | `interop-20260619T125600Z` |
+| `quiche-client__incursa-server` | `get-empty`, `split-data` | pass | `interop-20260619T130112Z` |
+| `incursa-client__quiche-server` | `get-empty`, `get-large` | pass | `interop-20260619T130112Z`, `interop-20260619T125037Z` |
+| `incursa-client__quiche-server` | `get-small`, `not-found` | pass after earlier peer-server exits | passing runs `interop-20260619T124926Z`; earlier blocker was `peer server exited before client run` in `20260619T124803Z` |
 | `incursa-client__quiche-server` | `many-headers`, `split-data` | skipped | peer server rows are not wired for these scenarios in the current harness |
 
 External interop rows remain useful characterization evidence, but they are not accepted official ProtocolLab rows until the server under test emits the required scenario content types.

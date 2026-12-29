@@ -83,10 +83,10 @@ supportedScenarios:
 scenarioCoverage:
   quic.transport.stream-throughput.1mb:
     status: unsupported
-    reason: Kestrel package is HTTP/3 only; raw QUIC remains owned by quic-dotnet implementation packages.
+    reason: Kestrel package is HTTP/3 only; raw QUIC remains in separately distributed implementation packages.
   quic.transport.multiplex.100x64kb:
     status: unsupported
-    reason: Kestrel package is HTTP/3 only; raw QUIC remains owned by quic-dotnet implementation packages.
+    reason: Kestrel package is HTTP/3 only; raw QUIC remains in separately distributed implementation packages.
   http3.core.status:
     status: supported
     endpoint: /status

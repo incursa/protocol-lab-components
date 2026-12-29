@@ -3,11 +3,12 @@ param(
     [ValidateSet('win-x64','linux-x64')][string]$RuntimeIdentifier='win-x64',
     [string]$PackageRoot=(Join-Path (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path 'artifacts/tls-key-update-packages'),
     [string]$ArtifactRoot=(Join-Path (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path 'artifacts/tls-key-update-extracted-smoke'),
-    [string]$PublicRoot='C:\shared\src\incursa\protocol-lab',
+    [string]$PublicRoot=$env:PROTOCOL_LAB_ROOT,
     [string]$LinuxImage='alpine@sha256:4b7ce07002c69e8f3d704a9c5d6fd3053be500b7f1c69fc0d80990c2ad8dd412'
 )
 
 $ErrorActionPreference='Stop'
+if (-not $PublicRoot) { throw "Set PROTOCOL_LAB_ROOT or pass -PublicRoot for the public contract checkout." }
 $repoRoot=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $PackageRoot=[IO.Path]::GetFullPath($PackageRoot);$ArtifactRoot=[IO.Path]::GetFullPath($ArtifactRoot)
 if(-not$ArtifactRoot.StartsWith([IO.Path]::GetFullPath((Join-Path $repoRoot artifacts)),[StringComparison]::OrdinalIgnoreCase)){throw 'KeyUpdate smoke artifacts must remain under this worktree artifacts directory.'}

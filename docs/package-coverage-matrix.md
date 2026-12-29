@@ -27,7 +27,7 @@ This matrix tracks reusable component package coverage for implementations and e
 | Live controller final Caddy proof | `job-c92b1918b59846018dcc808babd58730`; H3 status, 1KB, and 64KB validation passed, benchmark succeeded, package-backed provenance recorded |
 | Live controller final Caddy/nginx correction proof | `job-e30007af97354306ab7d34abbbbbab4a`; Caddy and nginx H3 status, 1KB, and 64KB validation passed, benchmark succeeded with final `0.1.7` packages; controller-host publication lacked `CLOUDFLARE_API_TOKEN`, so the staged bundle was uploaded with local Wrangler auth, queued, imported into D1, and appeared on live 1KB/64KB leaderboards |
 | Live controller peer characterization attempt | `job-8f658e39aa0446a0a05240d580daed64`; preview selected two runnable diagnostic cells for quiche `0.1.5` and ngtcp2 `0.1.4`, but the job was cancelled after remaining in `running-benchmark` on quiche cell 1 with zero completed cells |
-| Local source-context implementations | `quic-dotnet-dev`, `quic-dotnet-raw-dev`, `msquic-dotnet-raw-adapter-v1`, `incursa-http3` remain implementation-owned outside this repository |
+| Local source-context implementations | external HTTP/3 target, external raw QUIC target, `msquic-dotnet-raw-adapter-v1`, `incursa-http3` remain implementation-owned outside this repository |
 
 ## Before And After
 
@@ -36,12 +36,12 @@ This matrix tracks reusable component package coverage for implementations and e
 | `kestrel-http3` | source package present | self-contained Linux x64 target package; current `0.1.8` has published h3spec status, response-header, and QPACK proof; `0.1.6` retains historical payload proof |
 | `caddy-http3` | visible on public site and present in internal consumer manifests, but not packaged in this repo | current `0.1.9` has published h3spec status, response-header, and QPACK proof; `0.1.7` retains historical payload proof |
 | `nginx-http3` | present in internal consumer manifests, but not packaged in this repo | current `0.1.9` has published h3spec status, response-header, and QPACK proof; `0.1.7` retains historical payload proof |
-| `incursa-http3` / `quic-dotnet-dev` | live/package-owned outside this repo | unchanged; not duplicated in component repo |
-| `msquic-dotnet` / `quic-dotnet-raw-dev` | live/package-owned outside this repo | unchanged; raw QUIC scenario and quic-go executor remain reusable component packages |
+| `incursa-http3` / external HTTP/3 target | live/package-owned outside this repo | unchanged; not duplicated in component repo |
+| `msquic-dotnet` / external raw QUIC target | live/package-owned outside this repo | unchanged; raw QUIC scenario and quic-go executor remain reusable component packages |
 | `aioquic-http3` | source package present | current `0.3.4` package has live canonical 64 KiB proof; `0.3.3` retains historical h3spec status, response-header, and QPACK proof; `0.3.2` retains historical canonical status and 1KB proof |
 | `quiche-http3` | source package present | current `0.1.10` has published h3spec/QPACK proof: 13/15 conformance cases passed and two RFC 9204 cases failed; historical `0.1.9` retains peer-characterization proof |
 | `ngtcp2-http3` | source package present | current `0.1.9` has published h3spec/QPACK proof with 15/15 conformance cases passing; historical `0.1.8` retains peer-characterization proof |
-| `quic-go-http3` | protocol-lab-internal placeholder and raw QUIC executor only | current `0.1.8` has published h3spec status, response-header, and QPACK proof; `0.1.6` retains historical payload proof |
+| `quic-go-http3` | runner placeholder and raw QUIC executor only | current `0.1.8` has published h3spec status, response-header, and QPACK proof; `0.1.6` retains historical payload proof |
 | `quic-go-raw` | no raw QUIC implementation package | added `org.protocol-lab.components.implementation.quic-go-raw` for cold handshake, connection churn, stream churn, throughput, multiplex, and duplex raw QUIC scenarios |
 | `quic-go-raw-load` | source executor package present | source executor package present with explicit comparison-lane coverage metadata |
 | `h3spec-http3-qpack` | source executor package present | source executor package present with explicit comparison-lane coverage metadata |
@@ -96,8 +96,8 @@ This matrix tracks reusable component package coverage for implementations and e
 | `quic-go-raw-load` | supported executor | unsupported | unsupported | unsupported | unsupported | unsupported | unsupported |
 | `h3spec-http3-qpack` | unsupported | compatible target | compatible target | compatible target | supported, aioquic live proof | unsupported | supported, aioquic live proof |
 | `aioquic-rfc9220-websocket` | unsupported | unsupported | unsupported | unsupported | unsupported | supported | unsupported |
-| `quic-dotnet-dev` | out of scope for this repo | owned by `quic-dotnet` package flow | owned by `quic-dotnet` package flow | owned by `quic-dotnet` package flow | owned by `quic-dotnet` package flow | owned by `quic-dotnet` package flow | target for component executors |
-| `quic-dotnet-raw-dev` | owned by `quic-dotnet` package flow | out of scope | out of scope | out of scope | out of scope | out of scope | out of scope |
+| external HTTP/3 target | out of scope for this repo | distributed separately | distributed separately | distributed separately | distributed separately | distributed separately | target for component executors |
+| external raw QUIC target | distributed separately | out of scope | out of scope | out of scope | out of scope | out of scope | out of scope |
 
 ## Package Paths
 
@@ -180,8 +180,8 @@ The controller also contains earlier immutable uploads from the Caddy, nginx, qu
 
 | Rank | Gap | Value | Blocker |
 | --- | --- | --- | --- |
-| 1 | Package-backed `quic-dotnet-dev` HTTP/3 implementation handoff in controller inventory | Highest visible first-party HTTP/3 lane | Owned outside this repository |
-| 2 | Package-backed `quic-dotnet-raw-dev` or MSQuic raw QUIC implementation handoff | First-party raw QUIC lane alongside the new quic-go ecosystem peer | Owned outside this repository |
+| 1 | Package-backed external HTTP/3 target HTTP/3 implementation handoff in controller inventory | Highest visible first-party HTTP/3 lane | Owned outside this repository |
+| 2 | Package-backed external raw QUIC target or MSQuic raw QUIC implementation handoff | First-party raw QUIC lane alongside the new quic-go ecosystem peer | Owned outside this repository |
 | 3 | Caddy, nginx, quic-go, Kestrel, and aioquic HTTP/3 large-body/header-heavy fixtures | Makes public comparison rows richer | Needs broader live controller validation and deterministic fixture behavior beyond the completed rows cited above |
 | 4 | quic-go HTTP/3 client package | Useful ecosystem peer | Current package is server-only |
 | 5 | xquic HTTP/3 package | Additional ecosystem peer diversity | Deferred until local peer stability and acquisition are proven |

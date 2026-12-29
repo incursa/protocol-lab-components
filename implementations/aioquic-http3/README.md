@@ -31,9 +31,9 @@ The rows below predate `0.3.2`; they remain provenance for the unchanged HTTP/3 
 
 | External row | Scenarios | Status | Evidence |
 | --- | --- | --- | --- |
-| `aioquic-client__incursa-server` | `get-small`, `not-found` | pass | `C:\src\incursa\quic-dotnet\.artifacts\http3-external\20260619T055801Z` |
-| `incursa-client__aioquic-server` | `get-small`, `not-found` | pass | `C:\src\incursa\quic-dotnet\.artifacts\http3-external\20260619T055801Z` |
-| `aioquic-client__incursa-server`, `incursa-client__aioquic-server` | `get-large` | skipped | aioquic 1.3.0 large-body peer incompatibility; see `C:\src\incursa\quic-dotnet\.artifacts\http3-external\20260619T055646Z` |
+| `aioquic-client__incursa-server` | `get-small`, `not-found` | pass | `interop-20260619T055801Z` |
+| `incursa-client__aioquic-server` | `get-small`, `not-found` | pass | `interop-20260619T055801Z` |
+| `aioquic-client__incursa-server`, `incursa-client__aioquic-server` | `get-large` | skipped | aioquic 1.3.0 large-body peer incompatibility; see `interop-20260619T055646Z` |
 
 ## Local Smoke
 

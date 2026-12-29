@@ -18,11 +18,11 @@ func TestPayloadSetIdentity(t *testing.T) {
 }
 
 func TestNormalizeTargetPreservesLogicalAuthority(t *testing.T) {
-	actual, template, err := normalizeTarget("https://10.10.99.85:5471")
+	actual, template, err := normalizeTarget("https://192.0.2.85:5471")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if actual != "10.10.99.85:5471" {
+	if actual != "192.0.2.85:5471" {
 		t.Fatalf("actual = %s", actual)
 	}
 	if template != "https://masque-proxy.plab.test:5471/.well-known/masque/udp/{target_host}/{target_port}/" {

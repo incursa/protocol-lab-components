@@ -52,7 +52,7 @@ scenarioCoverage:
   http3.payload.bytes.1kb:
     status: validation-failed
     scenarioId: http3.payload.bytes.1kb
-    evidence: C:/src/incursa/protocol-lab-internal/.artifacts/runs/scenario-declarations-quiche-1kb-final-h3-local-v1
+    evidence: http3.payload.bytes.1kb-quiche
     reason: Package-backed Docker target serves /bytes/1024 over H3 and returns status 200 with 1024 bytes, but quiche-server omits content-type; the official ProtocolLab 1KB row is not accepted.
   http3.payload.bytes.64kb:
     status: validation-failed
@@ -82,7 +82,7 @@ externalPeerScenarios:
       reason: quiche-server returned the status body over H3 but did not emit content-type application/json.
     - scenarioId: http3.payload.bytes.1kb
       status: validation-failed
-      artifactRun: C:/src/incursa/protocol-lab-internal/.artifacts/runs/scenario-declarations-quiche-1kb-final-h3-local-v1
+      artifactRun: http3.payload.bytes.1kb-quiche
       reason: quiche-server returned 200 with 1024 bytes over H3 but did not emit content-type application/octet-stream.
     - scenarioId: http3.payload.bytes.64kb
       status: validation-failed
@@ -107,7 +107,7 @@ externalPeerScenarios:
       scenarios:
         - get-small
         - not-found
-      artifactRun: C:/src/incursa/quic-dotnet/.artifacts/http3-external/20260619T124803Z
+      artifactRun: interop-20260619T124803Z
       reason: peer server exited before client run; later focused rows passed
 entrypoint:
   kind: pwsh
