@@ -14,7 +14,8 @@
       "id": "shared.manifest-validator",
       "kind": "shared-helper",
       "paths": [
-        "scripts/package/Validate-ProtocolLabComponentManifests.ps1"
+        "scripts/package/Validate-ProtocolLabComponentManifests.ps1",
+        "scripts/package/PackagePaths.ps1"
       ]
     },
     {

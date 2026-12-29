@@ -21,3 +21,7 @@ Build and plan a local launch:
 pwsh ./scripts/package/Build-LsquicHttp3Package.ps1
 pwsh ./implementations/lsquic-http3/run.ps1 -PlanOnly
 ```
+
+The wrappers forward `PLAB_SERVER_NAME` to Docker for an optional extra test
+hostname (default `peer.plab.test`). Localhost and `host.docker.internal`
+remain available. Supply environment-specific names at launch.

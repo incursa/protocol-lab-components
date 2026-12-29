@@ -14,7 +14,7 @@ if [[ "$skip_build" != "1" ]]; then
   commands+=("docker build --pull -f docker/H2O.Dockerfile -t $image docker")
 fi
 commands+=("docker run --rm --entrypoint h2o $image -v")
-commands+=("docker run --rm -p ${port}:8443/tcp -p ${port}:8443/udp $image")
+commands+=("docker run --rm -e PLAB_SERVER_NAME -p ${port}:8443/tcp -p ${port}:8443/udp $image")
 printf '%s\n' "${commands[@]}" > "$artifact_root/command.txt"
 
 if [[ "$plan_only" = "1" ]]; then
@@ -38,4 +38,4 @@ if [[ "$proof_only" = "1" ]]; then
   exit 0
 fi
 
-docker run --rm -p "${port}:8443/tcp" -p "${port}:8443/udp" "$image"
+docker run --rm -e PLAB_SERVER_NAME -p "${port}:8443/tcp" -p "${port}:8443/udp" "$image"

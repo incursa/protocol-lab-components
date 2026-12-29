@@ -52,7 +52,7 @@ scenarioCoverage:
   http3.payload.bytes.1kb:
     status: validation-failed
     scenarioId: http3.payload.bytes.1kb
-    evidence: C:/src/incursa/protocol-lab-internal/.artifacts/runs/scenario-declarations-ngtcp2-1kb-final-h3-local-v1
+    evidence: http3.payload.bytes.1kb-ngtcp2
     reason: Package-backed Docker target serves /bytes/1024 over H3 and returns status 200 with 1024 bytes, but wsslserver emits text/plain; the official ProtocolLab 1KB row is not accepted.
   http3.payload.bytes.64kb:
     status: validation-failed
@@ -82,7 +82,7 @@ externalPeerScenarios:
       reason: wsslserver returned the status body over H3 but emitted text/plain instead of application/json.
     - scenarioId: http3.payload.bytes.1kb
       status: validation-failed
-      artifactRun: C:/src/incursa/protocol-lab-internal/.artifacts/runs/scenario-declarations-ngtcp2-1kb-final-h3-local-v1
+      artifactRun: http3.payload.bytes.1kb-ngtcp2
       reason: wsslserver returned 200 with 1024 bytes over H3 but emitted text/plain instead of application/octet-stream.
     - scenarioId: http3.payload.bytes.64kb
       status: validation-failed
@@ -109,7 +109,7 @@ externalPeerScenarios:
         - not-found
         - get-large
       reason: earlier runs reported handshake timeout; later focused rows passed
-      sampleArtifactRun: C:/src/incursa/quic-dotnet/.artifacts/http3-external/20260619T184606Z
+      sampleArtifactRun: interop-20260619T184606Z
 entrypoint:
   kind: pwsh
   path: run.ps1

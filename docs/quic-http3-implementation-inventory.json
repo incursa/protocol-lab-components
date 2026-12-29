@@ -4,12 +4,12 @@
   "scope": "ProtocolLab QUIC, HTTP/3, WebSocket-over-HTTP/3, and benchmark-package candidate inventory.",
   "sourceModel": {
     "ecosystemBaseline": "QUIC interop runner peers with Docker endpoint artifacts are treated as runnable candidates.",
-    "protocolLabBoundary": "ProtocolLab component package metadata belongs in protocol-lab-components; executable lab targets and local adapter wiring remain in protocol-lab-internal or implementation-owned repositories.",
+    "protocolLabBoundary": "ProtocolLab component package metadata belongs in protocol-lab-components; executable lab targets and local adapter wiring remain in the runner or implementation-owned repositories.",
     "siteBoundary": "The public site catalog mirrors visibility only. It must not imply production certification or benchmark acceptance."
   },
   "statusVocabulary": {
     "packaged": "A ProtocolLab package or implementation-owned package surface already exists.",
-    "internal-target": "A protocol-lab-internal target/adapter exists but is not a protocol-lab-components package.",
+    "internal-target": "A runner target or adapter exists but is not a protocol-lab-components package.",
     "interop-image": "A QUIC interop runner image exists and can seed a package wrapper.",
     "external": "Upstream project is viable, but ProtocolLab has no runnable component package yet.",
     "planned": "Useful candidate, but the next package slice needs design or build work before runnable packaging.",
@@ -28,20 +28,20 @@
   },
   "implementations": [
     {
-      "id": "incursa-quic-dotnet",
-      "displayName": "Incursa quic-dotnet",
-      "upstream": "https://github.com/Incursa/quic-dotnet",
+      "id": "incursa-quic",
+      "displayName": "Incursa QUIC",
+      "upstream": null,
       "license": "Incursa-owned; package feasibility depends on repository release policy.",
       "packageFeasibility": "packaged",
-      "dockerImageAvailability": "Implementation-owned/local ProtocolLab artifacts; protocol-lab-internal has process adapters for Incursa raw QUIC and HTTP/3 plus a local Docker target for Incursa HTTP/3.",
+      "dockerImageAvailability": "Implementation-owned/local ProtocolLab artifacts; the runner has process adapters for Incursa raw QUIC and HTTP/3 plus a local Docker target for Incursa HTTP/3.",
       "roles": ["server"],
       "quicRawSupport": "yes; Incursa raw QUIC adapter covers handshake, echo, bulk, multiplexing, and duplex scenarios.",
       "http3Support": "yes; Incursa HTTP/3 target covers public HTTP application scenarios.",
       "webSocketOverH3Support": "not packaged in ProtocolLab yet.",
       "benchmarkSuitability": "high for canonical local ProtocolLab proof; publishability remains evidence-class dependent.",
-      "protocolLabComponentStatus": "implementation-owned package surface; internal adapters exist in protocol-lab-internal.",
+      "protocolLabComponentStatus": "implementation-owned package surface; internal adapters exist in the runner.",
       "nextPackageSlice": "Keep implementation-owned packages aligned with raw QUIC scenario pack and executor packages from protocol-lab-components.",
-      "sourceRefs": ["protocol-lab-internal/implementations/incursa-raw-quic-adapter-v1.yaml", "protocol-lab-internal/implementations/incursa-http3.yaml"]
+      "sourceRefs": ["docs/package-coverage-matrix.md"]
     },
     {
       "id": "msquic",
@@ -56,8 +56,8 @@
       "webSocketOverH3Support": "not direct.",
       "benchmarkSuitability": "high for transport-level baselines and adapter comparisons.",
       "protocolLabComponentStatus": "implementation-owned raw adapter package live-proven with an explicit libmsquic capability gate and clean-source build provenance.",
-      "nextPackageSlice": "Add isolated-role and decision-ready common-cohort proof; keep the implementation package owned by protocol-lab-internal and the shared executor/scenarios owned by protocol-lab-components.",
-      "sourceRefs": ["https://github.com/microsoft/msquic", "https://raw.githubusercontent.com/quic-interop/quic-interop-runner/master/implementations_quic.json", "protocol-lab-internal/implementations/msquic-dotnet-raw-adapter-v1.yaml", "protocol-lab-internal/scripts/lab/New-ProtocolLabMsQuicDotNetRawPackage.ps1"]
+      "nextPackageSlice": "Add isolated-role and decision-ready common-cohort proof; keep the implementation package external and the shared executor/scenarios owned by protocol-lab-components.",
+      "sourceRefs": ["https://github.com/microsoft/msquic", "https://raw.githubusercontent.com/quic-interop/quic-interop-runner/master/implementations_quic.json"]
     },
     {
       "id": "quic-go",
@@ -137,7 +137,7 @@
       "benchmarkSuitability": "high for recognizable HTTP/3 server baseline; not raw QUIC.",
       "protocolLabComponentStatus": "HTTP/1 package exists in components; HTTP/3 is an internal target and public site stub.",
       "nextPackageSlice": "Promote the internal Caddy HTTP/3 Docker target into a protocol-lab-components package.",
-      "sourceRefs": ["https://github.com/caddyserver/caddy", "protocol-lab-internal/implementations/caddy-http3.yaml", "protocol-lab-site/src/content/implementations/caddy-http3.md"]
+      "sourceRefs": ["https://github.com/caddyserver/caddy"]
     },
     {
       "id": "kestrel",
@@ -153,7 +153,7 @@
       "benchmarkSuitability": "high as the .NET HTTP/3 baseline.",
       "protocolLabComponentStatus": "packaged HTTP/3 implementation wrapper and internal benchmark target.",
       "nextPackageSlice": "Keep package and internal target metadata aligned around platform gates and supported scenario IDs.",
-      "sourceRefs": ["https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/kestrel/http3", "protocol-lab-components/implementations/kestrel-http3/protocol-lab-package.json", "protocol-lab-internal/implementations/kestrel-http3.yaml"]
+      "sourceRefs": ["https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/kestrel/http3", "protocol-lab-components/implementations/kestrel-http3/protocol-lab-package.json"]
     },
     {
       "id": "nginx-quic",
@@ -161,7 +161,7 @@
       "upstream": "https://nginx.org/en/docs/quic.html",
       "license": "nginx open source license; packaging should use external image/source terms review.",
       "packageFeasibility": "packaged",
-      "dockerImageAvailability": "ProtocolLab packages a repo-local image based on nginx:1.29.0-alpine with nginx -V HTTP/3 module proof; protocol-lab-internal also has a local nginx HTTP/3 Docker target.",
+      "dockerImageAvailability": "ProtocolLab packages a repo-local image based on nginx:1.29.0-alpine with nginx -V HTTP/3 module proof; the runner also has a local nginx HTTP/3 Docker target.",
       "roles": ["server"],
       "quicRawSupport": "no; HTTP server target.",
       "http3Support": "yes; nginx documents QUIC/HTTP/3 support since 1.25.0 and Linux binary package inclusion.",
@@ -169,7 +169,7 @@
       "benchmarkSuitability": "high for external server baseline once module proof and TLS policy are captured.",
       "protocolLabComponentStatus": "packaged HTTP/1 and HTTP/3 implementation wrappers; HTTP/3 package preserves nginx -V module proof in internal metadata.",
       "nextPackageSlice": "Register the nginx-http3 package with the live controller and record package-backed H3 smoke evidence when worker Docker capability allows it.",
-      "sourceRefs": ["https://nginx.org/en/docs/quic.html", "https://nginx.org/en/docs/http/ngx_http_v3_module.html", "protocol-lab-components/implementations/nginx-http3/protocol-lab-package.json", "protocol-lab-internal/implementations/nginx-http3.yaml"]
+      "sourceRefs": ["https://nginx.org/en/docs/quic.html", "https://nginx.org/en/docs/http/ngx_http_v3_module.html", "protocol-lab-components/implementations/nginx-http3/protocol-lab-package.json"]
     },
     {
       "id": "xquic",

@@ -3,7 +3,7 @@ param(
     [Parameter(Mandatory)][ValidateSet('implementation','executor')][string]$Kind,
     [Parameter(Mandatory)][ValidateSet('win-x64','linux-x64')][string]$RuntimeIdentifier,
     [string]$Root=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path,
-    [string]$OpenSslRoot='C:\Strawberry\c',
+    [string]$OpenSslRoot=$env:OPENSSL_ROOT_DIR,
     [string]$OpenSslSourceUrl='https://github.com/openssl/openssl/releases/download/openssl-3.3.0/openssl-3.3.0.tar.gz',
     [string]$OpenSslSourceSha256='53e66b043322a606abf0087e7699a0e033a37fa13feb9742df35c3a33b18fb02',
     [string]$LinuxImage='alpine@sha256:4b7ce07002c69e8f3d704a9c5d6fd3053be500b7f1c69fc0d80990c2ad8dd412'
@@ -18,6 +18,7 @@ $buildRoot=Join-Path $Root "$component/source/build/$RuntimeIdentifier"
 New-Item -ItemType Directory -Force $buildRoot|Out-Null
 
 if($RuntimeIdentifier-eq'win-x64'-and$IsWindows){
+    if (-not $OpenSslRoot) { $OpenSslRoot = Join-Path $env:SystemDrive "Strawberry/c" }
     $gcc=Join-Path $OpenSslRoot 'bin/gcc.exe'
     if(-not(Test-Path $gcc)){throw "Pinned Windows GCC was not found at $gcc."}
     $opensslVersion=& (Join-Path $OpenSslRoot 'bin/openssl.exe') version
