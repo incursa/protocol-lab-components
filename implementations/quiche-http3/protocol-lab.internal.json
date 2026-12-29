@@ -43,7 +43,7 @@
         "repoDigest": "incursa-protocol-lab-quiche-http3@sha256:1e13821214509846ca054af438831a7c976208158c52173547e8990c538852a6",
         "sourceImageId": "sha256:9f53591499834ffd0d74eae3a67baafec3f9233725cc565852ca13139bdf3b8c",
         "sourceRepoDigest": "cloudflare/quiche@sha256:9f53591499834ffd0d74eae3a67baafec3f9233725cc565852ca13139bdf3b8c",
-        "source": "C:/src/incursa/quic-dotnet/.artifacts/http3-external/20260619T184606Z/peer-tool-manifest.json"
+        "source": "interop-20260619T184606Z"
       }
     ]
   },
@@ -69,7 +69,7 @@
           "get-large",
           "many-headers"
         ],
-        "artifactRun": "C:/src/incursa/quic-dotnet/.artifacts/http3-external/20260619T125600Z"
+        "artifactRun": "interop-20260619T125600Z"
       },
       {
         "target": "quiche-client__incursa-server",
@@ -77,7 +77,7 @@
           "get-empty",
           "split-data"
         ],
-        "artifactRun": "C:/src/incursa/quic-dotnet/.artifacts/http3-external/20260619T130112Z"
+        "artifactRun": "interop-20260619T130112Z"
       },
       {
         "target": "incursa-client__quiche-server",
@@ -85,7 +85,7 @@
           "get-small",
           "not-found"
         ],
-        "artifactRun": "C:/src/incursa/quic-dotnet/.artifacts/http3-external/20260619T124926Z"
+        "artifactRun": "interop-20260619T124926Z"
       },
       {
         "target": "incursa-client__quiche-server",
@@ -93,7 +93,7 @@
           "get-empty",
           "get-large"
         ],
-        "artifactRun": "C:/src/incursa/quic-dotnet/.artifacts/http3-external/20260619T130112Z"
+        "artifactRun": "interop-20260619T130112Z"
       }
     ],
     "blockedRows": [
@@ -103,7 +103,7 @@
           "get-small",
           "not-found"
         ],
-        "artifactRun": "C:/src/incursa/quic-dotnet/.artifacts/http3-external/20260619T124803Z",
+        "artifactRun": "interop-20260619T124803Z",
         "reason": "Earlier run blocked because the peer server exited before the client run; later runs passed for these rows."
       }
     ],

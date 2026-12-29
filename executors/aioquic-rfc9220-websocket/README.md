@@ -1,6 +1,6 @@
 # aioquic RFC9220 WebSocket-over-H3 Executor
 
-`aioquic-rfc9220-websocket` packages the aioquic client proof used by the `quic-dotnet` RFC9220 external peer run. It is a client-side test executor for a target HTTP/3 server that exposes the Incursa WebSocket proof endpoint.
+`aioquic-rfc9220-websocket` packages the aioquic client proof used by the RFC9220 external peer run. It is a client-side test executor for a target HTTP/3 server that exposes the Incursa WebSocket proof endpoint.
 
 ## Supported
 
@@ -34,7 +34,7 @@ The historical external row is not substituted for package-local evidence. Versi
 
 | External row | Scenarios | Status | Evidence |
 | --- | --- | --- | --- |
-| `aioquic-rfc9220-websocket-client__incursa-server` | Extended CONNECT, server ping/client pong, client ping/server pong, text echo, 6000-byte binary echo, close echo | pass | `C:\src\incursa\quic-dotnet\.artifacts\http3-websocket-external-aioquic\20260619T-rfc9220-aioquic-001` |
+| `aioquic-rfc9220-websocket-client__incursa-server` | Extended CONNECT, server ping/client pong, client ping/server pong, text echo, 6000-byte binary echo, close echo | pass | `interop-20260619T-rfc9220-aioquic-001` |
 | server role | all | unsupported | this package is a client-side RFC9220 proof executor |
 
 ## Local Smoke

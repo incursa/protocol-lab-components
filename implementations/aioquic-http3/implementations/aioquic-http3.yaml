@@ -121,13 +121,13 @@ externalPeerScenarios:
       scenarios:
         - get-small
         - not-found
-      artifactRun: C:/src/incursa/quic-dotnet/.artifacts/http3-external/20260619T055801Z
+      artifactRun: interop-20260619T055801Z
     - target: incursa-client__aioquic-server
       status: pass
       scenarios:
         - get-small
         - not-found
-      artifactRun: C:/src/incursa/quic-dotnet/.artifacts/http3-external/20260619T055801Z
+      artifactRun: interop-20260619T055801Z
     - target: aioquic-client__incursa-server
       status: skipped
       scenarios:
