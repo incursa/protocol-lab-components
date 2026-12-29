@@ -50,11 +50,11 @@ active component manifest name.
 
 ## Validation
 
-Before finishing component or governance changes, run:
+Set `REPO_AUDIT_SCRIPT` to the installed repository audit script. Before finishing component or governance changes, run:
 
 ```powershell
 pwsh ./scripts/package/Validate-ProtocolLabComponentManifests.ps1
-python C:\Users\Samuel\.codex\skills\open-source-repo-maintenance\scripts\audit_repo.py C:\shared\src\incursa\protocol-lab-components --profile incursa --format markdown
+python "$env:REPO_AUDIT_SCRIPT" . --profile incursa --format markdown
 git diff --check
 ```
 

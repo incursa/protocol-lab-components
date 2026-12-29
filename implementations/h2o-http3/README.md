@@ -21,3 +21,7 @@ the container for local lab validation.
 pwsh ./run.ps1 -PlanOnly
 pwsh ./run.ps1 -ProofOnly
 ```
+
+The wrappers forward `PLAB_SERVER_NAME` to Docker for an optional extra test
+hostname (default `peer.plab.test`). Localhost and `host.docker.internal`
+remain available. Supply environment-specific names at launch.

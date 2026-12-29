@@ -120,10 +120,8 @@ org.protocol-lab.components.implementation.quic-go-raw
 org.protocol-lab.components.executor.quic-go-raw-load
 ```
 
-The `quic-dotnet-raw-dev` package remains owned and built by the `quic-dotnet`
-repository. It is consumed as an implementation package alongside the raw
-QUIC scenario and executor packages; this repository does not silently replace
-it with `quic-go-raw` or infer parity across implementations.
+External raw QUIC implementations supply their own packages. Pair each with
+the raw QUIC scenario and executor packages and verify its own capabilities.
 
 ## Build a third-party package
 

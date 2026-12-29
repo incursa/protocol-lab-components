@@ -2,33 +2,33 @@
 
 > Historical engineering record: this document preserves immutable package and evidence provenance from the delivery effort. It is not a current branch, package, deployment, or work-status page. Track active work in issues or pull requests.
 Observed: 2026-07-13
-Owner: `protocol-lab-components`, with runner integration owned by `protocol-lab-internal`
+Owner: `protocol-lab-components`, with separate runner integration
 
 This plan turns the approved public HTTP performance contracts into package-backed test-executor lanes. It begins with HTTP/1.1 and HTTP/2, records the existing HTTP/3 gaps without refactoring that lane, and sequences TLS, gRPC over HTTP/2, secure DNS, and WebSocket work only after the HTTP executor interface is proven.
 
 The public `protocol-lab` repository remains the workload and evidence-contract authority. This document does not create scenario semantics, authorize publication, or imply benchmark readiness. Public authority for the activated TLS, gRPC/H2, and secure-DNS v2 contracts is committed at `8c4bbe8b7ee94b0e53427dd5ac15e7ede7b77574`; component scenario packages lock exact authority files and hashes to that commit.
 
-## 2026-07-13 vertical completion record
+## Historical evidence for the 2026-07-13 verticals
 
 The local diagnostic implementation began with the four verticals in the table below. The consolidated checkpoint following the table records the later identity breadth. Every accepted cell materialized one implementation package, one test-executor package, and one scenario package; passed fail-closed parser/admission; preserved executor stdout/stderr and protocol-specific raw artifacts; and emitted a schema-valid, artifact-hash-valid Protocol Execution Result v2. These are same-host local smoke results, not comparison, ranking, or publishable evidence. The four table rows are historical dirty-source diagnostic package selections and are not parity-eligible package evidence; later records explicitly described as clean and parity-eligible are separate rebuilds.
 
-| Lane | Exact selection | Completed / failed / timed out | Final Windows package SHA-256 values | Final evidence root |
-| --- | --- | --- | --- | --- |
-| TLS 1.3 | `tls.handshake.full`; `tls-performance-smoke`; `tls-smoke` | `1552 / 0 / 0` | scenario `aedf58511b7631642787610e2bcbfdd30dbcacf72e8621c17367cd209c360631`; executor `1c19c9b35e3b44e2fd3686022cccd89e35d6e3f2db96512cef2a5aba7614e412`; target `1659e969be5026496c216981290206efa57ba6ed78f90cb632dec5f36b76e119` | `protocol-lab-http12-runner-bridge-clean/artifacts/final-tls-evidence/tls13-final-evidence-direct-package-cell` |
-| gRPC/H2 | `grpc.h2.unary.echo`; `grpc-h2-performance-smoke`; `grpc-h2-smoke` | `1 / 0 / 0` | scenario `a8e6c7409d249157763942edc057f19a11cd27628bd002611dbc4709dc2885be`; executor `1e17206aae646916af702d55157bcd7de5716209cbc69a9dbfba18fbc8f1e78e`; target `45c0673a1de59881cbed1e04926c60b630bde9c121ed170fb766400c90551ac7` | `protocol-lab-http12-runner-bridge-clean/artifacts/final-runner-evidence/grpc-h2-evidence-direct-package-cell` |
-| DNS over TLS | `dns.dot.query.a`; `dns-dot-performance-smoke`; `secure-dns-smoke` | `75679 / 0 / 0`; malformed `0`; retried `0` | scenario `b57f1c2355dac681ec2d317b121022dfb36fd22f5e15fe3e8adc1bec69920ba6`; executor `875ed46aff400a68c124923323346284d8298f0ab21b033d7019a93f92454883`; target `27b8dd0e8b674642953c6d75c69b376fa0b7c66a7e88d13e3e5c56b8d8fa37b6` | `protocol-lab-http12-runner-bridge-clean/artifacts/final-runner-evidence/dns-dot-evidence-direct-package-cell` |
-| DNS over HTTPS/2 | `dns.doh2.query.a`; `dns-doh2-performance-smoke`; `secure-dns-smoke` | `16417 / 0 / 0`; malformed `0`; retried `0` | scenario `fa213ce602233de3843e1950bbfbef47b55e4fc7b8544deba964343845f214cf`; executor `1ef90b00315fa15e124ea3e75c3bc084bdee0047821b635e48b470ba1422706c`; target `11f9fcd4924ec7c33f97ee53cb92ee9557aeecdc5ad4558f2c702acb77e587f8` | `C:/shared/src/incursa/.artifacts/doh2-runner-evidence/doh2-final-runner-v3-direct-package-cell` |
+| Lane | Exact selection | Completed / failed / timed out | Final Windows package SHA-256 values |
+| --- | --- | --- | --- |
+| TLS 1.3 | `tls.handshake.full`; `tls-performance-smoke`; `tls-smoke` | `1552 / 0 / 0` | scenario `aedf58511b7631642787610e2bcbfdd30dbcacf72e8621c17367cd209c360631`; executor `1c19c9b35e3b44e2fd3686022cccd89e35d6e3f2db96512cef2a5aba7614e412`; target `1659e969be5026496c216981290206efa57ba6ed78f90cb632dec5f36b76e119` |
+| gRPC/H2 | `grpc.h2.unary.echo`; `grpc-h2-performance-smoke`; `grpc-h2-smoke` | `1 / 0 / 0` | scenario `a8e6c7409d249157763942edc057f19a11cd27628bd002611dbc4709dc2885be`; executor `1e17206aae646916af702d55157bcd7de5716209cbc69a9dbfba18fbc8f1e78e`; target `45c0673a1de59881cbed1e04926c60b630bde9c121ed170fb766400c90551ac7` |
+| DNS over TLS | `dns.dot.query.a`; `dns-dot-performance-smoke`; `secure-dns-smoke` | `75679 / 0 / 0`; malformed `0`; retried `0` | scenario `b57f1c2355dac681ec2d317b121022dfb36fd22f5e15fe3e8adc1bec69920ba6`; executor `875ed46aff400a68c124923323346284d8298f0ab21b033d7019a93f92454883`; target `27b8dd0e8b674642953c6d75c69b376fa0b7c66a7e88d13e3e5c56b8d8fa37b6` |
+| DNS over HTTPS/2 | `dns.doh2.query.a`; `dns-doh2-performance-smoke`; `secure-dns-smoke` | `16417 / 0 / 0`; malformed `0`; retried `0` | scenario `fa213ce602233de3843e1950bbfbef47b55e4fc7b8544deba964343845f214cf`; executor `1ef90b00315fa15e124ea3e75c3bc084bdee0047821b635e48b470ba1422706c`; target `11f9fcd4924ec7c33f97ee53cb92ee9557aeecdc5ad4558f2c702acb77e587f8` |
 
 ### Consolidated executor-identity checkpoint
 
 The current components maintenance head is `71e0d49b56a0d8aa007745cb8034ea2bf2b6ee16`, following immutable-remediation commit `fd6da99`; the runner integration head remains the historical `5bad8ff`, including the integration-only TLS record load-shape repair, exact DoQ admission, HTTP/1.1 TLS WebSocket diagnostic admission, exact mutual-TLS admission, exact TLS 1.2 admission, and exact ChaCha20 admission. This components-only maintenance pass did not change runner code or claim new runner admission. The consolidated runner and CLI build with zero warnings and errors at that historical runner checkpoint. The latest widened TLS runner gate passed `256/256`, package/manifest regressions passed `51/51`, and the preceding combined TLS, gRPC, secure-DNS, and WebSocket selection gate passed `274/274`. Current component validation covers `66` public and `66` internal manifests; all `16` scenario-package validators pass. Focused race tests and `go vet` pass for the maintained TLS and HTTP/2 WebSocket Go executors, and the Kestrel HTTP/2 WebSocket target builds with zero warnings and errors.
 
 - TLS now has exact runner-backed support for `tls.handshake.full`, `tls.handshake.resumed`, `tls.record.throughput`, and `tls.record.coverage`. The record cells completed `691 / 0 / 0` and one six-case operation with `0 / 0`; their Windows package hashes are scenario `acbdd31687d388f9e236016475fc754d7f5ad5d0b43b3d5cb92443d61bde58c1`, executor `072a193facfc56d9e6620822205ab287e820ef0bb595b757492cd38255691e91`, and target `8140204a8db076c5af68c16f80686683aa6a7cbb0b009c55efb1f9e8bfb86ec3`. Record coverage remains experimental and requires explicit operator opt-in.
-- TLS 1.2 compatibility has exact package and runner support for `tls.handshake.full.tls12`. Package hashes are scenario `2302d553231d4e5b0f134ce68113146690b0883acf899fa1db6286517852f655`, executor Windows `d7c404f489c74907294636a074ba79cd3db8458eaf97e6d4e4435c6ee3af7596` and Linux `b32108d753299104a0c249511158367d6f5492f62ad84f2ad4bf86397fe1044e`, and target Windows `c2edceccb04efc3e9710db038eb12c417def99dfd012adfb5c95309ba8249f7b` and Linux `2b452abe207617d84db0026d69939dfe9a725d04354d8725dd491741c7504a7f`. The real extracted-package runner cell `C:\shared\src\incursa\.artifacts\tls12-runner-evidence\tls12-final-v1-direct-package-cell` completed `3,067 / 0 / 0` with zero application bytes and exact TLS 1.2, ECDHE-ECDSA AES-128-GCM, X25519, ALPN, certificate, fresh-session, and no-early-data proof. The public Protocol Execution Result v2 schema passes and all `9/9` referenced artifact hashes verify.
-- TLS mutual authentication has exact package and runner support for `tls.handshake.mutual-auth`. Package hashes are scenario `98708702ccae982c289729c0117cc4dfa64aa144c576088d8314d3e48aecb9d2`, executor Windows `109c9f381b6cf2a0ba11f9aaf5175146be58326f74dde4f8361f2bbed423ab3b` and Linux `08e5304f43415bb4ba1c03c95358a3bed58ecd1634b6d11fb0de37225498f63f`, and target Windows `6b5f348f676db0c163949ef86f983c47fd45457968b6bae82a35108096fcdc41` and Linux `a3789dc4bd592c8d4a930583f8f3f17a6ccdba150fba4e26605cc6d7a5e5c7a8`. The real extracted-package runner cell `C:\shared\src\incursa\.artifacts\tls-mtls-runner-evidence\tls-mtls-final-v5-direct-package-cell` completed `3,907 / 0 / 0` with zero application bytes, exact server and client DER/SPKI identities, exactly one transmitted client leaf, no transmitted client trust anchor, both chains verified, and no resumption or early data. The public Protocol Execution Result v2 schema passes and all `10/10` referenced artifact hashes verify.
-- gRPC/H2 now has exact package and runner support for all twelve committed IDs: five unary shapes, three streaming shapes, three terminal outcomes, and fresh-channel unary echo. Clean `0.4.0` Windows package hashes are scenario `907a77f5d76fb876eb838c9695d766771c89d270fe8a4bf34aab7dd47354bf4a`, executor `1c92c2af2a6b0672803d0fb3372716420fe6a6c11c7fd5aa63bf233a887f5152`, and target `f3d4320304946e0f464c44978a5b7e2133524158d532a92b76ad5e74850b93bf`. The final terminal/channel evidence roots are under `C:\shared\src\incursa\.artifacts\grpc-completion-runner-evidence`; six Protocol Execution Result v2 documents pass schema validation and all `66/66` declared artifact hashes verify.
+- TLS 1.2 compatibility has exact package and runner support for `tls.handshake.full.tls12`. Package hashes are scenario `2302d553231d4e5b0f134ce68113146690b0883acf899fa1db6286517852f655`, executor Windows `d7c404f489c74907294636a074ba79cd3db8458eaf97e6d4e4435c6ee3af7596` and Linux `b32108d753299104a0c249511158367d6f5492f62ad84f2ad4bf86397fe1044e`, and target Windows `c2edceccb04efc3e9710db038eb12c417def99dfd012adfb5c95309ba8249f7b` and Linux `2b452abe207617d84db0026d69939dfe9a725d04354d8725dd491741c7504a7f`. The real extracted-package runner cell completed `3,067 / 0 / 0` with zero application bytes and exact TLS 1.2, ECDHE-ECDSA AES-128-GCM, X25519, ALPN, certificate, fresh-session, and no-early-data proof. The public Protocol Execution Result v2 schema passes and all `9/9` referenced artifact hashes verify.
+- TLS mutual authentication has exact package and runner support for `tls.handshake.mutual-auth`. Package hashes are scenario `98708702ccae982c289729c0117cc4dfa64aa144c576088d8314d3e48aecb9d2`, executor Windows `109c9f381b6cf2a0ba11f9aaf5175146be58326f74dde4f8361f2bbed423ab3b` and Linux `08e5304f43415bb4ba1c03c95358a3bed58ecd1634b6d11fb0de37225498f63f`, and target Windows `6b5f348f676db0c163949ef86f983c47fd45457968b6bae82a35108096fcdc41` and Linux `a3789dc4bd592c8d4a930583f8f3f17a6ccdba150fba4e26605cc6d7a5e5c7a8`. The real extracted-package runner cell completed `3,907 / 0 / 0` with zero application bytes, exact server and client DER/SPKI identities, exactly one transmitted client leaf, no transmitted client trust anchor, both chains verified, and no resumption or early data. The public Protocol Execution Result v2 schema passes and all `10/10` referenced artifact hashes verify.
+- gRPC/H2 now has exact package and runner support for all twelve committed IDs: five unary shapes, three streaming shapes, three terminal outcomes, and fresh-channel unary echo. Clean `0.4.0` Windows package hashes are scenario `907a77f5d76fb876eb838c9695d766771c89d270fe8a4bf34aab7dd47354bf4a`, executor `1c92c2af2a6b0672803d0fb3372716420fe6a6c11c7fd5aa63bf233a887f5152`, and target `f3d4320304946e0f464c44978a5b7e2133524158d532a92b76ad5e74850b93bf`. Six Protocol Execution Result v2 documents pass schema validation and all `66/66` declared artifact hashes verify.
 - HTTP/1.1 RFC 6455 now has exact runner-backed five-ID core coverage in both cleartext and TLS 1.3 lanes. Cleartext package hashes are scenario `b61b100bef5dac618865e6f4490a180ea72caaa5daed5caaf300b5ccb0f8854b`, executor `c6014ca4151b0f5263935a448bab3778606096ee4494cad055be92e519cb0437`, and target `b8803f56c39638b0832b003876fd6eef00ad8c574410e4413d4ab6761dd7bf54`. TLS package hashes are scenario `c2a83a34c1ed04e73b761f94a08c9d7651ce906b548a426732741651aaa7345e`, executor `c63d280b49a2421c8a5d13b73a4cd6f9f490b218380b4c2b35f6540a79f16683`, and target `99d36b3dd89dfc87f48bce64e92c8cd354c0cec9c82b83bec4b95d22b12494de`. All ten runner cells have zero failed and timed-out operations and valid Protocol Execution Result v2 evidence.
-- DNS over QUIC now has exact package and runner support for `dns.doq.query.a`. The final extracted three-package runner cell completed `25,313` operations with zero malformed, retries, failures, or timeouts. Its Windows package hashes are scenario `6f640cdaf0059cec4b80f38147d388da62155ffc77ef74bf8bdd69bc4e282a0b`, executor `d5cead581dc1056cabee81781f84371d0456f6e86caca802b6b9fadb533aae38`, and target `d2fd918cc94ebfbda61540dca7463d72dc8292240b424c4f57eab1639fad75b0`. The public Protocol Execution Result v2 schema passes and all `12/12` referenced artifact hashes verify under `C:\shared\src\incursa\.artifacts\protocol-lab-internal-dns-doq-runner\dns-doq-runner-evidence\dns-doq-final-runner-v3-direct-package-cell`.
+- DNS over QUIC now has exact package and runner support for `dns.doq.query.a`. The final extracted three-package runner cell completed `25,313` operations with zero malformed, retries, failures, or timeouts. Its Windows package hashes are scenario `6f640cdaf0059cec4b80f38147d388da62155ffc77ef74bf8bdd69bc4e282a0b`, executor `d5cead581dc1056cabee81781f84371d0456f6e86caca802b6b9fadb533aae38`, and target `d2fd918cc94ebfbda61540dca7463d72dc8292240b424c4f57eab1639fad75b0`. The public Protocol Execution Result v2 schema passes and all `12/12` referenced artifact hashes verify.
 
 Final Linux package SHA-256 values are: TLS executor `b9c5ad8a9e5d2eafb4be2d234c1590c03144bfcfa6a3c5aa4bab4f02069a9ec2`; gRPC executor `2d87b50b6fc36e41f387db3d5a6d1ad6783dc0d62f25a7cb69de58dc4cc5ad4d`; gRPC target `e8503edae14776ff1a1084d65dfb23b937675e0b1eab7d5222597777bd6d82e7`; DoT executor `769c567ba580eaf946f457482558c8cc939f5c9b059b715c2f2691b8b1e647c2`; DoT target `2fe9dc1171850f216856736eea63ec002ae308e63f0ee032c14904bda849bfe0`; DoH2 executor `4cf8d425ad10d7667896b6c3c1b0735aaf7a72bbed1adc6b0ebf01726da64967`; DoH2 target `479f92a4170e49384fe612cf4501eef4c9e249481a2a37461e3518db1102035d`.
 
@@ -37,8 +37,6 @@ Runner admission is exact rather than family-substituting. Target manifests carr
 The current consolidated runner has no remaining unsupported executable identity in the requested TLS, gRPC/H2, secure-DNS, RFC 6455, RFC 8441, or RFC 9220 catalogs. The historical slice-specific unsupported inventories below record the fail-closed state at each checkpoint; they are not the current completion state. The generic `websocket.echo` identity remains an intentional non-executable public placeholder with no load shape and is not substituted by any packaged WebSocket lane.
 
 Verification commands included `go test -race -count=1 ./...` and `go vet ./...` for every affected Go executor and target; warning-as-error builds for affected .NET projects; `Validate-ProtocolLabComponentManifests.ps1`; affected package builders and build-attestation validators; exact extracted three-package smokes; public repository health validation where public files changed; Protocol Execution Result v2 JSON Schema plus artifact-hash validation for runner evidence; and `git diff --check`. Only archives whose individual records explicitly say clean and parity-eligible carry that status. Historical dirty-source package hashes and same-host cells remain diagnostic-only. No package in this plan has been published, and all local smoke evidence remains non-publishable.
-
-The installed `workbench validate --profile core` command is not a clean repository-local gate in this workspace: it exited `1` after traversing `C:\shared\src\incursa` and reporting pre-existing broken Markdown links in unrelated repositories, vendored `node_modules`, and other worktrees. This failure was not suppressed or represented as a ProtocolLab pass; the focused runner SpecTrace JSON parse, tests, builds, package validation, and public repository-health validator are the applicable green evidence for this slice.
 
 ## Architecture decision
 
@@ -78,9 +76,6 @@ The base internal runner already has `oha` and `h2load` argument builders and pa
 
 Status: complete.
 
-- Worktree: `C:\shared\src\incursa\.worktrees\protocol-lab-components-http-executors`
-- Branch: `codex/http-executors-20260713`
-- Base: local components commit `f61ed92`
 - Non-goals: public contract edits, benchmarks, package publication, controller upload, deployment, lab changes, commit, or push.
 
 Gate: component and internal authorities audited; dirty public/internal work preserved; exact package/runner gaps documented.
@@ -116,10 +111,6 @@ Acceptance:
 - the package remains diagnostic/non-publishable even after E2–E4 local smoke passes.
 
 ### E2 — Minimum internal HTTP executor bridge
-
-Owner: `protocol-lab-internal`, in a new isolated worktree from the current approved local base.
-
-Status: implemented and targeted-test verified in isolated worktree `C:\shared\src\incursa\.worktrees\protocol-lab-http12-runner-bridge-clean` on branch `codex/http12-runner-bridge-clean-20260713`; not committed or integrated.
 
 Required changes:
 
@@ -202,7 +193,7 @@ Observed verification:
 - the plaintext and JSON cells each materialized exactly those three package identities, reported `HTTP/1.1`, `fallbackDetected: false`, matched deterministic status/type/length/SHA-256, recorded zero failures/timeouts, matched requested/effective `1/1/1`, and produced parsed metrics plus all required raw artifacts;
 - the executor identifies the underlying generator independently as `oha@1.15.0` with the pinned Windows asset SHA-256;
 - no H1 target or executor process remained after either run;
-- the artifacts are under the short-lived local roots `C:\Users\Samuel\AppData\Local\Temp\plh1pr-bd20` and `C:\Users\Samuel\AppData\Local\Temp\plh1jr-bd20`; they are smoke evidence, not committed benchmark evidence.
+- these results are local diagnostic evidence only.
 
 ### E5 — HTTP/2 h2c executor
 
@@ -240,7 +231,7 @@ Observed verification:
 - the package-backed plaintext and JSON cells each materialized exactly three packages, proved `HTTP/2.0` over `http2-h2c-prior-knowledge`, reported no fallback, one observed dial, maximum active requests/streams of one, zero failures/timeouts, matched requested/effective `1/1/1`, and produced parsed metrics plus all required raw artifacts;
 - the executor and logical generator identities remain separate: `go-http2-executor@0.1.0` and `go-x-net-http2-h2c-load@0.1.0`;
 - no H2 target or executor process remained after either run;
-- the artifacts are under `C:\Users\Samuel\AppData\Local\Temp\plh2pr-bd20` and `C:\Users\Samuel\AppData\Local\Temp\plh2jr-bd20`; this remains local smoke evidence, not a benchmark, comparison, or ranking.
+- these results are local diagnostic evidence only.
 
 E5b diagnostic verification:
 
@@ -249,11 +240,11 @@ E5b diagnostic verification:
 - the scenario package authority-locks tracked, unmodified `http2-diagnostic` from public commit `a4dcd74e5c8907907ccc58808da92d2b920b2fbc`;
 - package-backed plaintext and JSON diagnostic cells each preserved requested and effective `connections=1`, `concurrency=8`, and configured `streamsPerConnection=8`, observed one dial, eight active operations, eight sampled active HTTP/2 streams, and a peer stream limit of 100;
 - both cells proved exact HTTP/2, no fallback, deterministic status/type/length/hash, zero failed/timed-out operations, matched executor/load-generator identity, and an exact requested-load echo;
-- artifacts are under `C:\Users\Samuel\AppData\Local\Temp\plh2diag2-0713` and `C:\Users\Samuel\AppData\Local\Temp\plh2diagjson-0713`; they remain same-host local diagnostic evidence, not comparison or publishable evidence.
+- these results are local diagnostic evidence only.
 - all four H2 package/build-attestation pairs validate, the components open-source audit reports all 12 required surfaces present, 172 focused internal runner/model/raw-QUIC-adjacent tests pass, and all five executable Incursa HTTP/3 adapter conformance checks pass after building the adapter project.
 - request-timeout integrity release `go-http2-executor@0.2.1` / `go-x-net-http2-h2c-load@0.2.1` passes race-enabled source tests and `go vet`; the Windows archive SHA-256 is `964e13d72bbf274d77929bc2983c42b73f706b1942faabf1385b7b54e57fed8e` and the Linux archive SHA-256 is `7f8cc6833cf7a04f5908b7cc494149a5bcf5829a1b2139111a4c4bce32b6bb5a`, each with a dirty-source build attestation;
 - 79 focused internal bridge/load-profile tests pass after adding `PLAB_REQUEST_TIMEOUT_SECONDS` propagation;
-- the fresh package-backed plaintext diagnostic cell under `C:\Users\Samuel\AppData\Local\Temp\plh2timeout-0713` materialized exactly executor `0.2.1`, scenario `0.2.0`, and Kestrel `0.1.1`; it recorded request timeout 10 seconds in both requested/effective raw executor load, exact h2c/no fallback, one dial, eight active operations/streams, peer limit 100, 29,709 successful requests, zero failures/timeouts, accepted parser and executor identity, and matching requested load. It remains local diagnostic evidence only.
+- the fresh package-backed plaintext diagnostic cell materialized exactly executor `0.2.1`, scenario `0.2.0`, and Kestrel `0.1.1`; it recorded request timeout 10 seconds in both requested/effective raw executor load, exact h2c/no fallback, one dial, eight active operations/streams, peer limit 100, 29,709 successful requests, zero failures/timeouts, accepted parser and executor identity, and matching requested load. It remains local diagnostic evidence only.
 
 The public contract decision is now `16` simultaneously established connections, `128` globally in-flight operations, an `8`-stream per-connection cap, and `balanced-round-robin` assignment. The comparison suite contains only `http2.core.plaintext` and `http2.core.json`. Version `0.3.0` implements and source-tests that shape, emits requested/effective topology and per-connection proof in `http2-topology.json`, and keeps executor and generator identities distinct. A package-backed runner cell, second comparable origin target, controlled topology, telemetry/saturation proof, and matched repetition policy are still required before any comparison or ranking claim.
 
@@ -344,26 +335,7 @@ hashes, `didResume: true`, one unmeasured source full handshake and one
 single-use ticket per measured operation, no warmup-state reuse, no early data,
 zero application bytes, and exact executor/generator identities. Protocol
 Execution Result v2 passed the public Draft 2020-12 schema and all `12/12`
-referenced artifact hashes recomputed successfully. Evidence is under
-`C:\shared\src\incursa\.worktrees\protocol-lab-tls-resumed-runner\artifacts\tls-resumed-runner-evidence\tls13-resumed-clean-v2-direct-package-cell`.
-
-Exact runner invocation:
-
-```powershell
-pwsh -NoLogo -NoProfile -File scripts\benchmarking\Invoke-ProtocolLabBenchmarkSet.ps1 `
-  -ImplementationIds go-tls13 `
-  -ScenarioIds tls.handshake.resumed `
-  -Protocol tls `
-  -OverrideLoadToolId go-tls13-executor `
-  -OverrideLoadToolMode process `
-  -LoadProfileId tls-smoke `
-  -ComponentPackageDirectory C:\shared\src\incursa\.worktrees\protocol-lab-components-tls-resumed\artifacts\tls-resumed-clean-packages `
-  -ComponentPackage 'org.protocol-lab.components.implementation.go-tls13.0.1.0.win-x64.plabpkg,org.protocol-lab.components.executor.go-tls13-executor.0.2.0.win-x64.plabpkg,org.protocol-lab.components.scenario.tls13-handshake-performance.0.1.0.plabpkg' `
-  -ComponentPackageMaterializationRoot C:\shared\src\incursa\.plab\tls-resumed-runner-clean-v2 `
-  -RunIdPrefix tls13-resumed-clean-v2 `
-  -Output C:\shared\src\incursa\.worktrees\protocol-lab-tls-resumed-runner\artifacts\tls-resumed-runner-evidence `
-  -Configuration Debug -NoRestore -NoBuild -FailOnError
-```
+referenced artifact hashes recomputed successfully.
 
 The same executor recognizes
 `tls.handshake.full.tls12`, `tls.handshake.full.chacha20`,
@@ -406,15 +378,11 @@ Linux executor
 `f141d1e904e68fdfa0102557fae0c8e4540e7e8d9e722833510be73648e3953b`
 and target
 `736d25dc5df8dc2c6a7fe7ba5d2771df81c3768d2ea261e3df6e2b876a924a77`.
-The exact extracted evidence roots are
-`artifacts/tls13-chacha20-clean-win-smoke` and
-`artifacts/tls13-chacha20-clean-linux-smoke` within the isolated component
-worktree. These local cells remain diagnostic and non-publishable; no generic
-uTLS, TLS, comparison, or ranking support is implied.
+These extracted Windows and Linux runs remain diagnostic and
+non-publishable. They do not imply generic
+uTLS, TLS, comparison, or ranking support.
 
-The real extracted-package runner cell is
-`C:\shared\src\incursa\.artifacts\tls13-chacha20-runner-evidence\tls13-chacha20-final-v1-direct-package-cell`
-at runner integration commit `5bad8ff`. It completed `3,188 / 0 / 0` with zero
+The runner test completed `3,188 / 0 / 0` with zero
 application bytes, emitted a public-schema-valid Protocol Execution Result v2,
 and verified all `10/10` referenced artifact hashes. Admission additionally
 fails closed on substituted uTLS engine/version, single-suite ClientHello
@@ -457,7 +425,7 @@ The classic-DNS components-only slice is also complete at source commit `d483694
 
 All seven clean packages have parity-eligible attestations. SHA-256 values are scenario `61530690db9b4fb72d8ad354b7d72d11b36094a21dcbb1b9037bf421e9ead1d5`; target Windows `b7c65ef69dc0b9bc4330e9279e497791933228102793f0ce01807cb4bcbc8592`, target Linux `d13a5d24b55dbd320a95cf63dc03769a86e2b36bfa9348781eaf884aa9ce1fe0`; UDP executor Windows `0cd738784aa213feecd1791ee454412f05e4a78e3c2722338d7934dfd2506ee0`, UDP executor Linux `e9a830f0f85b07bac5727d0c88180e7d4351260ec914f8bc605588ed04801d8f`; TCP executor Windows `08418967f2575e4012241bed84abcabae966a958cafd21e16dd9e466e8094a11`, TCP executor Linux `6041883945d6deee1c182d8c516a0774165d2269723d521036f49cdd66628dde`. Source manifests and every extracted archive pass package-v2 identity/entry conformance, and every attestation passes the parity-eligible validator.
 
-The clean extracted Windows proof is under `C:\shared\src\incursa\.worktrees\protocol-lab-components-dns-classic\artifacts\dns-classic-three-package-smoke-clean-d483694`. UDP A completed `56,735` operations, TCP A completed `75,433`, and UDP truncation-to-TCP completed `31,120`; every cell recorded zero malformed, failed, and timed-out operations. The retry cell recorded exactly `31,120` contract retries and its per-operation proof requires an advertised UDP size of 512, a 45-byte TC response, one identical-question persistent-TCP retry with a new unique ID, and the 630-byte canonical response with prefix `0276`. Runtime IDs are unique among outstanding operations and normalized to zero before all canonical query/response hash checks. Each cell preserves validation, protocol proof, DNS wire summary, normalized result, warmup/load summaries, executor/load-generator identities, and redirected stdout/stderr. Both executors return explicit `unsupported` for every other committed DNS identity and reject unknown identities with exit code `2`. This remains local diagnostic component evidence: no runner admission, Protocol Execution Result v2, comparison, publication, or ranking claim is made.
+In the extracted Windows smoke test, UDP A completed `56,735` operations, TCP A completed `75,433`, and UDP truncation-to-TCP completed `31,120`; every cell recorded zero malformed, failed, and timed-out operations. The retry cell recorded exactly `31,120` contract retries and its per-operation proof requires an advertised UDP size of 512, a 45-byte TC response, one identical-question persistent-TCP retry with a new unique ID, and the 630-byte canonical response with prefix `0276`. Runtime IDs are unique among outstanding operations and normalized to zero before all canonical query/response hash checks. Each cell preserves validation, protocol proof, DNS wire summary, normalized result, warmup/load summaries, executor/load-generator identities, and redirected stdout/stderr. Both executors return explicit `unsupported` for every other committed DNS identity and reject unknown identities with exit code `2`. This remains local diagnostic component evidence: no runner admission, Protocol Execution Result v2, comparison, publication, or ranking claim is made.
 
 #### E8d — HTTP/2 RFC 8441 WebSocket
 
@@ -497,9 +465,7 @@ for Windows and
 for Linux. All lock public authority commit
 `8c4bbe8b7ee94b0e53427dd5ac15e7ede7b77574`.
 
-Extracted Windows evidence is under
-`artifacts/http2-websocket-clean-6511ea4-win-smoke`; extracted Linux evidence
-is under `artifacts/http2-websocket-clean-6511ea4-linux-smoke`. Each of the six
+Each of the six
 exact identities completed one independently selected validation operation
 with zero failed and zero timed-out operations on both operating systems. The
 ordered cell proved 100 messages, the target logs proved six masked-client and
@@ -521,7 +487,6 @@ Status: the original five-ID `0.1.0` package and runner lane remains complete. C
 - clean immutable packages at source commit `ad2fb8d1619c2c8858ade730dc7dd974ad2b7666`: scenario SHA-256 `1a563bd2b0b01d0372a4f200fef140c42b1827a6e66a704ed24eaa96596b4127`; executor Windows `8184071574c5a4204452d2ea6ac3db58a44fb979cce7911582ebbc604f976a7e`, Linux `6af0758ced17b35489042a6b7be823c0c038db340c9c205cdc1ac2b0e8742e50`; target Windows `aa0d8297d78ed56d0bd7aa0af36d3352db0e3cc0c1815a8de5bea5a16e6fee7c`, Linux `35271a7580bcf6f39ecc5ee9a55de4a3ed31d3a732a7284011c57ccb327a8edf`. All five build attestations report clean source and pass the parity-eligible validator;
 - extracted Windows proof from those clean archives completed subprotocol text echo `54,871` and permessage-deflate binary echo `7,758`, plus the unchanged regression: upgrade `1,818`, control frames `75,836`, text echo `76,653`, binary echo `60,892`, and close `2,427`. Every cell recorded zero failed and timed-out operations; each smoke also returned explicit unsupported evidence for all 18 adjacent exact identities and rejected the unknown probe with exit code `2`;
 - runner proof at commit `d1cdde34e7f4644ab2c5cb3f18fd20167c94d65e`: subprotocol `75,324` completed and deflate `9,063`, both with zero failures/timeouts; both public Protocol Execution Result v2 documents pass schema validation and all `16/16` artifact hashes verify. The separate `0.1.0` regression completed upgrade `2,712`, control frames `84,533`, text echo `79,731`, binary echo `69,523`, and close `2,686`, all with zero failures/timeouts and schema/hash-valid evidence;
-- artifact roots: `C:\shared\src\incursa\.artifacts\http1-websocket-tls-diagnostics-clean-packages`, `C:\shared\src\incursa\.artifacts\http1-websocket-tls-subprotocol-clean-smoke`, `C:\shared\src\incursa\.artifacts\http1-websocket-tls-permessage-deflate-clean-smoke`, `C:\shared\src\incursa\.artifacts\http1-websocket-tls-five-id-clean-regression`, and `C:\shared\src\incursa\.artifacts\http1-websocket-tls-diagnostics-runner-evidence`. This remains local diagnostic evidence only; comparison, publication, and ranking are not implied.
 
 #### E8f — HTTP/3 RFC 9220 fragmented binary diagnostic
 
@@ -592,10 +557,6 @@ unknown path remained an exact 404. The package does not broaden any scenario
 claim, and raw QUIC, HTTP/1, HTTP/2, unproven larger payloads, and other known
 cases remain explicit unsupported/unproven inventory.
 
-Clean packages are under
-`C:\shared\src\incursa\.artifacts\rfc9220-corrected-packages-20260713-v2`.
-Extracted proof is under
-`C:\shared\src\incursa\.worktrees\protocol-lab-components-rfc9220-corrected\artifacts\rfc9220-corrected-extracted-smoke-v2`.
 This is local diagnostic component evidence only. The result shape and parser
 metadata are runner-admissible inputs, but a real internal runner parser and
 admission smoke remain separate work; publication, comparison, and ranking are
@@ -656,9 +617,7 @@ Windows TLS four-scenario regression completed full handshake `1489 / 0 / 0`,
 resumed handshake `933 / 0 / 0`, record throughput `472 / 0 / 0` with
 `494927872` transferred bytes, and one six-case record-coverage operation with
 `0 / 0` and `2230272` transferred bytes. It also proved all six unsupported
-identities and the unknown exit. Evidence is under
-`artifacts/audit-remediation-clean-fd6da99/tls-four-scenario-win-smoke`; packages
-are under `artifacts/audit-remediation-clean-fd6da99/packages`.
+identities and the unknown exit.
 
 `71e0d49` corrects package-local WebSocket routing without altering public
 authority. `org.protocol-lab.components.scenario.aioquic-rfc9220-websocket`
@@ -677,9 +636,7 @@ The extracted Windows and Linux wrapper proofs each completed all six cells
 with `1 / 0 / 0`; their outcome summaries record `websocket-smoke` for five
 core IDs and `diagnostic` for fragmentation. Windows checked all `19`
 unsupported identities, Linux checked the adjacent RFC 8441 boundary, and both
-rejected unknown with exit `2`. Evidence roots are
-`artifacts/audit-remediation-clean-71e0d49/rfc9220-win-smoke` and
-`artifacts/audit-remediation-clean-71e0d49/rfc9220-linux-smoke`.
+rejected unknown with exit `2`.
 
 The HTTP/2 WebSocket scenario pack is scenario-only `0.1.1`, with clean hash
 `8621d005cf446cf003a7b2d26f85419a0ec470840338e2f3b1312bf9b8084645`.
@@ -704,23 +661,15 @@ go test -race -count=1 ./...
 go vet ./...
 dotnet build ./implementations/kestrel-http2-websocket/source/KestrelHttp2WebSocket.csproj -c Release --no-restore -warnaserror
 pwsh ./scripts/package/Test-ProtocolLabPackageBuildAttestation.ps1 -PackagePath <archive> -AttestationPath <attestation> -RequireParityEligible
-pwsh ./scripts/package/Test-Tls13RecordPackageSmoke.ps1 -PackageRoot ./artifacts/audit-remediation-clean-fd6da99/packages -ArtifactRoot ./artifacts/audit-remediation-clean-fd6da99/tls-four-scenario-win-smoke
-pwsh ./scripts/package/Test-AioquicRfc9220WebSocketThreePackageSmoke.ps1 -PackageRoot ./artifacts/audit-remediation-clean-71e0d49/packages -ArtifactRoot ./artifacts/audit-remediation-clean-71e0d49/rfc9220-win-smoke
-python C:\Users\Samuel\.codex\skills\open-source-repo-maintenance\scripts\audit_repo.py C:\shared\src\incursa\.worktrees\protocol-lab-components-audit-remediation --profile incursa --format markdown
+pwsh ./scripts/package/Test-Tls13RecordPackageSmoke.ps1 -PackageRoot ./artifacts/packages -ArtifactRoot ./artifacts/smoke
+pwsh ./scripts/package/Test-AioquicRfc9220WebSocketThreePackageSmoke.ps1 -PackageRoot ./artifacts/packages -ArtifactRoot ./artifacts/smoke
 git diff --check
 ```
 
 The Linux RFC 9220 check invoked the extracted `execute.sh` through WSL for
-each exact ID against the extracted target image. Package build roots are
-`artifacts/audit-remediation-clean-fd6da99/packages` and
-`artifacts/audit-remediation-clean-71e0d49/packages`. Every archive named above
+each exact ID against the extracted target image.
+Every archive named above
 has a matching local attestation and remains unpublished and non-publishable.
-
-Three unattested DoH3 selected copies were deliberately not changed, moved, or
-treated as evidence. Runner selection should use the original clean attested
-DoH3 archives under
-`protocol-lab-components-dns-doh3/artifacts/dns-doh3-clean-0500afb` until a
-separately authorized immutable release replaces them.
 
 #### E8h — all requested executor identities closed through the runner
 
@@ -759,7 +708,6 @@ For every components slice:
 
 ```powershell
 pwsh ./scripts/package/Validate-ProtocolLabComponentManifests.ps1
-python C:\Users\Samuel\.codex\skills\open-source-repo-maintenance\scripts\audit_repo.py C:\shared\src\incursa\.worktrees\protocol-lab-components-http-executors --profile incursa --format markdown
 git diff --check
 ```
 

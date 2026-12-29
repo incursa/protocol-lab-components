@@ -18,7 +18,8 @@ I have read the Incursa Contributor Agreement and I hereby assign my contributio
 ## Workflow Settings
 
 - Action: `incursa/contributor-agreement-action@v0.1.1`
-- Storage repository: `incursa/contributor-agreements`
+- Set the repository or organization secret `CLA_STORAGE_REPOSITORY` to the
+  signature store repository name without the owner prefix.
 - Storage path: `signatures/incursa-contributor-agreement-v1.json`
 - Storage branch: `main`
 - Agreement ID: `incursa-contributor-agreement-v1`
