@@ -67,10 +67,36 @@ x86_64-w64-mingw32-gcc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Iartifacts
     return [pscustomobject]@{binary=$output;buildRoot=$buildRoot;engineVersion='3.3.0';linkage='static-cross-compiled'}
 }
 
-$outputRelative="$component/source/build/linux-x64/$binaryBase"
-$compile="apk add --no-cache build-base openssl-dev=3.5.7-r0 openssl-libs-static=3.5.7-r0 >/dev/null && gcc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -static '$sourceRelative' -lssl -lcrypto -pthread -o '$outputRelative' && '$outputRelative' --self-test"
-& docker run --rm -v "${mountRoot}:/src" -w /src $LinuxImage sh -lc $compile|Out-Host
-if($LASTEXITCODE-ne0){throw "$Kind Linux build or self-test failed."}
-$output=Join-Path $Root $outputRelative
+$targetBuildRoot=Join-Path $Root 'implementations/openssl-tls13-key-update/source/build/linux-x64'
+$executorBuildRoot=Join-Path $Root 'executors/openssl-tls13-key-update-executor/source/build/linux-x64'
+$targetOutput=Join-Path $targetBuildRoot 'openssl-tls13-key-update'
+$executorOutput=Join-Path $executorBuildRoot 'openssl-tls13-key-update-executor'
+
+if(-not($global:ProtocolLabOpenSslNativeBuildCompleted-and(Test-Path $targetOutput)-and(Test-Path $executorOutput))){
+    New-Item -ItemType Directory -Force $targetBuildRoot,$executorBuildRoot|Out-Null
+    $nativeBuild=@"
+set -eu
+apk add --no-cache build-base perl curl tar >/dev/null
+mkdir -p /src/artifacts/toolchains/openssl-3.3.0-linux-x64-static
+cd /src/artifacts/toolchains/openssl-3.3.0-linux-x64-static
+curl -fsSLo openssl-3.3.0.tar.gz '$OpenSslSourceUrl'
+echo '$OpenSslSourceSha256  openssl-3.3.0.tar.gz' | sha256sum -c -
+rm -rf openssl-3.3.0
+tar -xzf openssl-3.3.0.tar.gz
+cd openssl-3.3.0
+./Configure linux-x86_64 no-shared no-tests no-asm no-secure-memory no-afalgeng >/dev/null
+make -j`$(nproc) build_sw >/dev/null
+cd /src
+gcc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Iartifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/include implementations/openssl-tls13-key-update/source/main.c artifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/libssl.a artifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/libcrypto.a -pthread -ldl -static -o implementations/openssl-tls13-key-update/source/build/linux-x64/openssl-tls13-key-update
+gcc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Iartifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/include executors/openssl-tls13-key-update-executor/source/main.c artifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/libssl.a artifacts/toolchains/openssl-3.3.0-linux-x64-static/openssl-3.3.0/libcrypto.a -pthread -ldl -static -o executors/openssl-tls13-key-update-executor/source/build/linux-x64/openssl-tls13-key-update-executor
+implementations/openssl-tls13-key-update/source/build/linux-x64/openssl-tls13-key-update --self-test
+executors/openssl-tls13-key-update-executor/source/build/linux-x64/openssl-tls13-key-update-executor --self-test
+"@
+    & docker run --rm -v "${mountRoot}:/src" -w /src $LinuxImage sh -lc $nativeBuild|Out-Host
+    if($LASTEXITCODE-ne0){throw 'OpenSSL native Linux build or self-test failed.'}
+    $global:ProtocolLabOpenSslNativeBuildCompleted=$true
+}
+
+$output=if($Kind-eq'implementation'){$targetOutput}else{$executorOutput}
 if(-not(Test-Path $output)){throw "$Kind Linux binary was not materialized."}
-return [pscustomobject]@{binary=$output;buildRoot=$buildRoot;engineVersion='3.5.7';linkage='static'}
+return [pscustomobject]@{binary=$output;buildRoot=$buildRoot;engineVersion='3.3.0';linkage='static-source-built'}

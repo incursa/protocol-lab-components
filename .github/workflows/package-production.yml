@@ -1,11 +1,18 @@
 name: package-production
 
 on:
-  pull_request:
-  push:
-    branches:
-      - main
+  schedule:
+    - cron: '17 3 * * *'
   workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/package-production.yml'
+      - 'executors/**'
+      - 'implementations/**'
+      - 'release/**'
+      - 'scenarios/**'
+      - 'scripts/package/**'
+      - 'templates/**'
 
 permissions:
   contents: read
@@ -13,59 +20,111 @@ permissions:
 jobs:
   build-rustls-windows:
     name: Build Rustls package (win-x64)
-    runs-on: windows-latest
+    runs-on: windows-2025
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+
+      - name: Set up the Windows GNU Rust toolchain
+        shell: pwsh
+        run: |
+          $target = 'x86_64-pc-windows-gnu'
+          rustup toolchain install "stable-$target" --profile minimal
+          if ($LASTEXITCODE -ne 0) { throw 'Could not install the Windows GNU Rust toolchain.' }
+          rustc "+stable-$target" -vV
+          if ($LASTEXITCODE -ne 0) { throw 'Could not run the Windows GNU Rust compiler.' }
+          $gcc = Join-Path $env:SystemDrive 'mingw64/bin/gcc.exe'
+          if (-not (Test-Path -LiteralPath $gcc -PathType Leaf)) { throw 'The runner MinGW linker is missing.' }
+          $gccTarget = & $gcc -dumpmachine
+          if ($LASTEXITCODE -ne 0 -or $gccTarget -ne 'x86_64-w64-mingw32') {
+            throw "The runner needs an x64 MinGW linker. Observed target: $gccTarget"
+          }
+          "CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=$gcc" >> $env:GITHUB_ENV
+          Split-Path -Parent $gcc >> $env:GITHUB_PATH
 
       - name: Build and test Rustls win-x64 package
         shell: pwsh
         run: ./scripts/package/Build-RustlsTls13ImplementationPackage.ps1 -RuntimeIdentifier win-x64
 
       - name: Upload Rustls win-x64 package
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: rustls-tls13-win-x64
           if-no-files-found: error
           path: |
-            artifacts/packages/*rustls-tls13*.win-x64.plabpkg
-            artifacts/packages/*rustls-tls13*.win-x64.plabpkg.build-attestation.json
+            artifacts/packages/org.protocol-lab.components.implementation.rustls-tls13.*.win-x64.plabpkg
+            artifacts/packages/org.protocol-lab.components.implementation.rustls-tls13.*.win-x64.plabpkg.build-attestation.json
 
   build-packages:
-    name: Build package artifacts
+    name: Nightly full package artifacts
     needs: build-rustls-windows
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
 
       - name: Setup Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version: 1.26.x
           cache-dependency-path: |
             implementations/quic-go-http3/go.sum
             executors/quic-go-raw-load/source/go.sum
 
+      - name: Setup Rust toolchain
+        shell: bash
+        run: |
+          rustup toolchain install stable --profile minimal
+          for target in x86_64-pc-windows-gnu x86_64-unknown-linux-musl; do
+            for attempt in 1 2 3; do
+              if rustup target add --toolchain stable "$target"; then
+                break
+              fi
+              if [[ "$attempt" == 3 ]]; then
+                echo "Unable to install Rust target $target after $attempt attempts." >&2
+                exit 1
+              fi
+              sleep 5
+            done
+          done
+          sudo apt-get update
+          sudo apt-get install -y gcc-mingw-w64-x86-64
+          command -v x86_64-w64-mingw32-gcc
+          rust_sysroot="$(rustc +stable --print sysroot)"
+          rust_host="$(rustc +stable -vV | sed -n 's/^host: //p')"
+          rust_lld="$rust_sysroot/lib/rustlib/$rust_host/bin/rust-lld"
+          test -x "$rust_lld"
+          echo "CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=x86_64-w64-mingw32-gcc" >> "$GITHUB_ENV"
+          echo "CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER=$rust_lld" >> "$GITHUB_ENV"
+
+      - name: Verify Docker Engine
+        shell: pwsh
+        run: |
+          $serverVersion = @(docker version --format '{{.Server.Version}}' 2>$null)
+          if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace(($serverVersion -join ' ').Trim())) {
+            throw 'Docker Engine is required for the full ProtocolLab component catalog build.'
+          }
+          Write-Host "Docker Engine $($serverVersion -join ' ') is available."
+
       - name: Download Rustls win-x64 package
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: rustls-tls13-win-x64
           path: artifacts/packages
 
-      - name: Build all ProtocolLab component packages
+      - name: Build all ProtocolLab component packages (never publishes)
         shell: pwsh
         run: ./scripts/package/Build-AllProtocolLabComponentPackages.ps1 -ImportedPackageBuildKey 'implementations/rustls-tls13|win-x64'
 
       - name: Upload package production artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: protocol-lab-component-packages
           if-no-files-found: error

@@ -213,11 +213,27 @@ fn material_path(variable: &str, relative: &str) -> PathBuf {
 }
 
 fn sha256(value: &[u8]) -> String {
-    format!("{:x}", Sha256::digest(value))
+    use std::fmt::Write as _;
+
+    let digest = Sha256::digest(value);
+    let mut encoded = String::with_capacity(digest.len() * 2);
+    for byte in digest {
+        write!(&mut encoded, "{byte:02x}").expect("writing to a String is infallible");
+    }
+    encoded
 }
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn sha256_encodes_each_byte_as_two_lowercase_hex_digits() {
+        assert_eq!(
+            super::sha256(b"abc"),
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        );
+    }
+
     #[test]
     fn exact_profile_provider_has_one_cipher_and_group() {
         let mut provider = rustls_rustcrypto::provider();

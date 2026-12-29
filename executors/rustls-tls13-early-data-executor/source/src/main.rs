@@ -462,7 +462,7 @@ fn observe(
         certificate_spki_sha256: LEAF_SPKI_HASH,
         certificate_verified: true,
         tls_handshake_latency_ms: elapsed.as_secs_f64() * 1000.0,
-        crypto_provider: "rustls-rustcrypto@0.0.2-alpha",
+        crypto_provider: "oxitls-rustcrypto-provider@0.3.0",
         acceleration_provenance: "portable-software",
         platform_os: env::consts::OS,
         platform_architecture: env::consts::ARCH,
@@ -689,7 +689,14 @@ fn material_path(relative: &str) -> PathBuf {
 }
 
 fn sha256(value: &[u8]) -> String {
-    format!("{:x}", Sha256::digest(value))
+    use std::fmt::Write as _;
+
+    let digest = Sha256::digest(value);
+    let mut encoded = String::with_capacity(digest.len() * 2);
+    for byte in digest {
+        write!(&mut encoded, "{byte:02x}").expect("writing to a String is infallible");
+    }
+    encoded
 }
 
 #[cfg(test)]

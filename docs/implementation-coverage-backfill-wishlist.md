@@ -1,5 +1,7 @@
 # ProtocolLab Implementation Coverage Backfill Wishlist
 
+> Historical evidence record: versions, hashes, commits, and controller job IDs below identify immutable proof captured during the program. They are not claims about the latest package, deployment, or controller inventory. Track active work in issues or pull requests.
+
 Updated: 2026-07-17
 
 This is the delivery backlog for the program after the initial implementation-
@@ -137,7 +139,7 @@ no recursive upstream dependency.
   authoritative and resolver roles; retain DoH3 and DoQ as comparable
   observations until topology and QUIC saturation gates are proven.
 
-### Current retained secure-DNS evidence
+### Retained secure-DNS evidence
 
 | Role | Transport | Implementation | Immutable package version | Completed controller job |
 | --- | --- | --- | --- | --- |
@@ -216,7 +218,7 @@ DoH3/DoQ second-ecosystem, or decision-ready gates below.
     common cohort. The live breadth floor is met; physical-host separation,
     seven clean repetitions, and the remaining decision-ready gates are not.
 
-### Current retained raw QUIC evidence
+### Retained raw QUIC evidence
 
 | Implementation | Immutable package version | Proven rows | Completed controller job |
 | --- | --- | --- | --- |
@@ -356,9 +358,40 @@ repetition and the target/load VMs share physical host `r920`.
 
 ### Existing package completion
 
-- [ ] Bring Kestrel, Incursa HTTP/3, Caddy, nginx, quic-go, and aioquic onto a
+- [x] Bring Kestrel, Incursa HTTP/3, Caddy, nginx, quic-go, and aioquic onto a
   common plaintext, JSON, 1 KiB, and 64 KiB support matrix where their exact
-  semantics permit it.
+  semantics permit it. Current-head Docker campaign
+  `job-9cc5c3e0f7d34a9db22206bde72ed158` retained accepted status/1 KiB/64 KiB
+  rows for aioquic `0.3.4`, Caddy `0.1.9`, and quic-go `0.1.8`; it correctly
+  marked Kestrel unsupported because Kestrel is process-backed, and exposed an
+  nginx Alt-Svc port defect. nginx `0.1.10` removes that container-internal
+  advertisement and passed all three rows in
+  `job-ec03c0e05e42499e89f3ab48f9c63cab`, published as
+  `pub_d30509f655664bd3b590e6d4780e6778` at
+  `https://lab.incursa.com/reports/rack-lab-nginx-http3-v0110-common-core-h3-local-v1-cell-1-matrix`.
+  Kestrel `0.1.8` then ran through its required process-target path in
+  `job-a343d8457bb64184be02ac3071fbb4d0`: status, 1 KiB, and 64 KiB all
+  passed validation, explicit H3 proof, and the managed-executor benchmark.
+  Its diagnostic publication `pub_3c2bb946dc294069ad70a3acfd04268a` is live
+  at
+  `https://lab.incursa.com/reports/rack-lab-kestrel-http3-v018-common-core-process-h3-local-v1-cell-1-matrix`.
+  The implementation-owned Incursa package now covers the exact common
+  plaintext and JSON variants through source-owned declarations and a neutral
+  HTTP/3 scenario package, in addition to its advertised payload rows. The
+  corrected Caddy `0.1.11` and aioquic `0.3.6` packages then passed the exact
+  plaintext and JSON rows in Docker mode in
+  `job-cf8f74dfcfb149de96eae8bc882c4dde`, while quic-go `0.1.10` passed the
+  same rows on its required process path in
+`job-f145fe26b17b45b29672c83495a0fbdd`. The remaining work is to add the
+  remaining compatible implementations into the full four-row matrix.
+  Current Caddy `0.1.11`, aioquic `0.3.6`, and nginx `0.1.11` package
+  heads passed both payload rows together in
+  `job-fe8a381ddc5b4ff69477059464a1a4c8`; current Incursa, Kestrel `0.1.9`,
+  and quic-go `0.1.10` process package heads passed both rows together in
+  `job-a2ea3d6616d44c099dc650b5f636e276`. nginx `0.1.11` also passed exact plaintext and JSON rows in
+  `job-81002d42e22d4721ba09ea0c260cc614`; Kestrel `0.1.9` passed the same
+  rows on its required process path in `job-02382e65bf2747bb8b336833acac22c2`.
+  Do not substitute a Docker target for Incursa's required process path.
 - [x] Re-run the current immutable quic-go and aioquic package heads so live
   evidence matches the cataloged package versions. aioquic `0.3.3` and
   quic-go `0.1.8` now have current package-backed h3spec/QPACK proof.
@@ -371,19 +404,29 @@ repetition and the target/load VMs share physical host `r920`.
   15/15 cases, while quiche passed 13/15 and retained explicit RFC 9204
   Section 4.1.3 and 4.4.3 failures.
 
-### Current retained HTTP/3 evidence
+### Retained HTTP/3 evidence
 
 | Implementation | Immutable package version | Proven rows | Completed controller job |
 | --- | --- | --- | --- |
 | aioquic | 0.3.2 | historical canonical JSON status and 1 KiB payload; validation and measurement passed | `job-0d08b2ace1704d609ec9803e6e7119c7` |
 | aioquic | 0.3.3 | h3spec status, response-header, and QPACK diagnostics; all 15 requests succeeded in each cell | `job-a3c8b35637e14c49b86332a928c5b15d` |
 | aioquic | 0.3.4 | canonical 64 KiB payload; validation and measurement passed with 72 retained controller artifacts | `job-80f48baab27248509a0513a80860f0d0` |
+| aioquic | 0.3.6 | current exact plaintext and JSON Docker-target rows; both validations and accepted measurements passed | `job-cf8f74dfcfb149de96eae8bc882c4dde` |
 | quic-go | 0.1.6 | canonical JSON status, 1 KiB, and 64 KiB payloads; validation and measurement passed | `job-610e9f2d38364cfc95b238ea6e012446` |
+| quic-go | 0.1.10 | current exact plaintext and JSON process-target rows; both validations and accepted measurements passed | `job-f145fe26b17b45b29672c83495a0fbdd` |
 | Kestrel | 0.1.6 | canonical JSON status, 1 KiB, and 64 KiB payloads; validation and measurement passed | `job-fb08e6a527b94ee1a922055a9401feee` |
 | Caddy | 0.1.9 | h3spec status, exact 50x32 response-header fixture, and QPACK diagnostics; validation and benchmark succeeded | `job-e05ec641965748f3830b5a006b3d8425` |
+| Caddy | 0.1.11 | current exact plaintext and JSON Docker-target rows; both validations and accepted measurements passed | `job-cf8f74dfcfb149de96eae8bc882c4dde` |
 | nginx | 0.1.9 | h3spec status, exact 50x32 response-header fixture, and QPACK diagnostics; validation and benchmark succeeded | `job-e05ec641965748f3830b5a006b3d8425` |
+| nginx | 0.1.11 | current exact plaintext and JSON Docker-target rows; both validations and accepted measurements passed | `job-81002d42e22d4721ba09ea0c260cc614` |
 | quic-go | 0.1.8 | h3spec status, exact 50x32 response-header fixture, and QPACK diagnostics; validation and benchmark succeeded | `job-e05ec641965748f3830b5a006b3d8425` |
 | Kestrel | 0.1.8 | h3spec status, exact 50x32 response-header fixture, and QPACK diagnostics; validation and benchmark succeeded | `job-6c8c02669dbf423fbcc7a12a5d364741` |
+| Kestrel | 0.1.8 | current common status, 1 KiB, and 64 KiB process-target rows; validation, explicit H3 proof, and measurement passed | `job-a343d8457bb64184be02ac3071fbb4d0` |
+| Kestrel | 0.1.9 | current exact plaintext and JSON process-target rows; both validations and accepted measurements passed | `job-02382e65bf2747bb8b336833acac22c2` |
+| Incursa.Quic | dev-20260717T203500Z-incursa-h3-availability | implementation-owned 1 KiB and 64 KiB process-target rows; validation, explicit H3 proof, and measurement passed | `job-f99e3769217a420fa60ff9321ddd38c6` |
+| Incursa.Quic | dev-20260717T203500Z-incursa-h3-availability | implementation-owned 1 MiB process-target row; validation, explicit H3 proof, and measurement passed | `job-f3e5e0a7233d41698761ac3126a78237` |
+| Incursa.Quic | dev-20260717T203500Z-incursa-h3-availability | implementation-owned 100x16 KiB streaming process-target row; validation, explicit H3 proof, and measurement passed | `job-f5e514cec44d4c8a8f8db9fdf8d33bf5` |
+| Incursa.Quic | dev-20260717T211000Z-a9ec754a-clean | exact `/plaintext` and `/json` process-target rows from committed source; both validations and accepted measurements passed with retained H3 traces and package provenance | `job-328a648d2a4240e994dda26fdcc53666` |
 | quiche | 0.1.10 | h3spec HTTP/3/QPACK diagnostic; target validation passed, 13/15 conformance cases passed, and RFC 9204 Sections 4.1.3 and 4.4.3 failed | `job-14c77c9f080840389da6a733c648c3f7` |
 | ngtcp2/nghttp3 | 0.1.9 | h3spec HTTP/3/QPACK diagnostic; target validation and all 15/15 conformance cases passed | `job-14c77c9f080840389da6a733c648c3f7` |
 | quiche | 0.1.9 | historical external-peer characterization; HTTP/3 validation and curl executor succeeded; 69 artifacts retained | `job-264b0c16f0d8416bafe4c31d11d7ad34` |
@@ -400,9 +443,83 @@ package provenance and retained artifact links. aioquic `0.3.4` additionally
 has a current canonical 64 KiB observed measurement in
 `job-80f48baab27248509a0513a80860f0d0`, published and object-verified as
 `pub_8f8ae826bd3a437f88d2bd71afa535b5`. Current-head status and 1 KiB payload
-reruns for aioquic and the newly bumped packages, Incursa HTTP/3, explicit
-official payload rows for quiche/ngtcp2, repeated comparison, and
-decision-ready gates remain. Their diagnostic peer reports were uploaded,
+runs for the newly bumped packages now include nginx `0.1.10` and Kestrel
+`0.1.8` on the common status/1 KiB/64 KiB rows. Kestrel's
+`job-a343d8457bb64184be02ac3071fbb4d0` was uploaded, object-verified, and
+imported as `pub_3c2bb946dc294069ad70a3acfd04268a`; the public report shows
+three passed validations and three accepted measurements while correctly
+remaining `publishable=false` for its single repetition and shared-host
+topology. The implementation-owned Incursa HTTP/3 package
+`quic-dotnet-dev@dev-20260717T203500Z-incursa-h3-availability`
+(`c2a29b048741...`) was built without modifying its pending source-tree
+changes, admitted by the controller, and ran its two declared payload rows in
+`job-f99e3769217a420fa60ff9321ddd38c6`. Its 1 KiB and 64 KiB rows passed
+validation, explicit H3 proof, and measurement; publication
+`pub_a18c8e97de63444fb272a90e2165a7f9` is live at
+`https://lab.incursa.com/reports/rack-lab-incursa-quic-http3-v20260717-common-payload-process-h3-local-v1-cell-1-matrix`.
+The separate 1 MiB job `job-f3e5e0a7233d41698761ac3126a78237` also passed and
+is live as `pub_8fa91ea7af3a487fae924987dee4a0aa` at
+`https://lab.incursa.com/reports/rack-lab-incursa-quic-http3-v20260717-advertised-1mb-process-h3-local-v1-cell-1`.
+Both reports are diagnostic/unranked because they have one repetition, a
+shared host, and no published parity artifact. Committed Incursa source commit
+`a9ec754a0dec73956eaa50dcf2dee69c47b91036` now explicitly declares the
+separate `http3.core.plaintext` and `http3.core.json` capabilities. Neutral
+scenario and executor packages
+`protocol-lab-h3-scenarios@dev-20260717T211000Z-h3-core-contract`
+(`d5182f13d7fb...`) and
+`protocol-lab-managed-httpclient-h3-load@dev-20260717T211000Z-h3-core-contract`
+(`2973deed3d5e...`) drove both process-target rows in
+`job-328a648d2a4240e994dda26fdcc53666`. Both validations and accepted
+measurements passed; the object-verified diagnostic publication
+`pub_750fdff1b408451696347c48fccf6a67` is visible at
+`https://lab.incursa.com/reports/rack-lab-incursa-quic-http3-v20260717-common-core-process-h3-local-v1-cell-1-matrix`.
+Caddy `0.1.11` and aioquic `0.3.6` initially previewed as runnable but their
+first retained job (`job-4812ff04a8f7420fa9ad7a4ae425dfb5`) correctly marked
+the four cells unsupported because the executor capability flags were absent.
+Commit `a2608dd` added the explicit `httpPlaintext` and `httpJson` flags;
+fresh clean-source packages then passed all four rows in
+`job-cf8f74dfcfb149de96eae8bc882c4dde`, published as
+`pub_e7abe13d566b42638a86726316993d95` at
+`https://lab.incursa.com/reports/rack-lab-h3-common-core-v20260717-docker-r2-h3-local-v1-cell-1-matrix`.
+The same corrected commit produced quic-go `0.1.10`, whose process-target
+plaintext and JSON rows passed in `job-f145fe26b17b45b29672c83495a0fbdd` and
+were published as `pub_79020034d8fd4c32a3e8ec65c8b11364` at
+`https://lab.incursa.com/reports/rack-lab-quic-go-http3-v0110-common-core-process-h3-local-v1-cell-1-matrix`.
+nginx `0.1.11` passed the same two Docker-target cells in
+`job-81002d42e22d4721ba09ea0c260cc614`, published as
+`pub_8bfccab8e001441691600ae30a58b7ff` at
+`https://lab.incursa.com/reports/rack-lab-nginx-http3-v0111-common-core-docker-h3-local-v1-cell-1-matrix`.
+Kestrel `0.1.9` passed the same two process-target cells in
+`job-02382e65bf2747bb8b336833acac22c2`, published as
+`pub_245840d5ee4d4146aeaf4685d9eb1e4f` at
+`https://lab.incursa.com/reports/rack-lab-kestrel-http3-v019-common-core-process-h3-local-v1-cell-1-matrix`.
+The current Caddy/aioquic/nginx payload cohort passed all six cells in
+`job-fe8a381ddc5b4ff69477059464a1a4c8`, published as
+`pub_30852441a8344751ac8fb3105b2aa9f7` at
+`https://lab.incursa.com/reports/rack-lab-h3-current-payload-v20260717-docker-h3-local-v1-cell-1-matrix`.
+The current Incursa/Kestrel/quic-go process payload cohort passed all six cells
+in `job-a2ea3d6616d44c099dc650b5f636e276`, published as
+`pub_b6d0adf6442e41c6943923012c5f76a4` at
+`https://lab.incursa.com/reports/rack-lab-h3-current-payload-v20260717-process-h3-local-v1-cell-1-matrix`.
+All seven public reports were visually verified and remain diagnostic/unranked
+because they use one repetition on the shared-host local lab.
+The initial default HTTP/3 package pair did not advertise
+`http3.payload.stream.100x16kb`, so the controller correctly preview-blocked
+that cell. Regenerating the existing current-source package builder with the
+stream scenario admitted immutable executor
+`protocol-lab-managed-httpclient-h3-load@dev-20260717T205000Z-stream-contract`
+(`4b5b4e6fd2e...`) and scenario
+`protocol-lab-h3-scenarios@dev-20260717T205000Z-stream-contract`
+(`acaa4184c301...`) packages. The previously blocked row then passed in
+`job-f5e514cec44d4c8a8f8db9fdf8d33bf5`, published as
+`pub_2558c256ea52431db1ce5203d3dc932c` at
+`https://lab.incursa.com/reports/rack-lab-incursa-quic-http3-v20260717-stream100x16-process-h3-local-v1-cell-1`.
+All four original advertised Incursa HTTP/3 payload rows now have retained
+current-package controller proof, and the later committed plaintext/JSON
+declarations have their own current-package proof above. Explicit official payload rows for
+quiche/ngtcp2, the exact remaining common JSON/variant rows, repeated
+comparison, and decision-ready gates remain. Their diagnostic peer reports
+were uploaded,
 object-verified, import-enqueued as corrected publications
 `pub_5b1c4ebce0a64c1e899809282fbf83b7` and
 `pub_cb35429502384840938c11be0524a8f5`, and verified live at their exact
@@ -428,10 +545,38 @@ conformance failures instead of presenting executor completion as acceptance.
   interoperability observations, not canonical payload or rankable latency
   results.
 - [ ] Package mvfst/Proxygen as an HTTP/3 origin only if the Proxygen layer
-  satisfies the origin contract; keep raw mvfst evidence separate.
-- [ ] Add H2O as an experimental HTTP/3 origin with that status visible in
-  metadata and public presentation.
-- [ ] Add HAProxy as a gateway/proxy cohort, never as an origin-server row.
+  satisfies the origin contract; keep raw mvfst evidence separate. The pinned
+  upstream `hq` sample was re-evaluated on 2026-07-17 and serves both status
+  and byte paths over H3 but emits no `Content-Type`; it therefore remains
+  ineligible for the typed JSON/octet-stream origin rows. The exact blocker
+  and re-entry condition are recorded in
+  `docs/raw-quic-interop-image-feasibility-2026-07-16.md`.
+- [x] Add H2O as an experimental HTTP/3 origin with that status visible in
+  metadata and public presentation. `org.protocol-lab.components.implementation.h2o-http3@0.1.1`
+  (upstream H2O commit `edd7a120bfc4af11ac0cbebce2a43cc1f93f9af1`) was
+  admitted and exercised by `job-a30d56d264684b0babab63cb788140ff` as a
+  Docker origin for `http3.core.status`, `http3.payload.bytes.1kb`, and
+  `http3.payload.bytes.64kb`; all three passed validation and explicit H3
+  protocol proof with zero failed requests. Publication
+  `pub_d6511adc91c6470dbc2af8cd457404d3` is visible at
+  `https://lab.incursa.com/reports/rack-lab-h2o-http3-v011-experimental-h3-local-v1-cell-1-matrix`
+  and in the H2O catalog row as validation-only, not publishable evidence.
+  Follow-up job `job-cbc7e5f8eaaa48309ade60ab578ae8ec` retained three clean
+  repetitions of all three cells (nine passed validations/protocol proofs) and
+  is live at `https://lab.incursa.com/reports/rack-lab-h2o-http3-v011-experimental-r3-h3-local-v1-cell-1-matrix`
+  as publication `pub_dc4644395a8b416d838cbc951a7ac368`. It remains an
+  experimental same-worker/same-host diagnostic observation: its 11–18%
+  relative variance exceeds the 5% publishability threshold, so it does not
+  close the four-origin decision-ready cohort floor below.
+- [x] Add HAProxy as a gateway/proxy cohort, never as an origin-server row.
+  `org.protocol-lab.components.implementation.haproxy-http-gateway@0.1.3`
+  provides separate HTTP/1.1, h2c-prior-knowledge, and exact HTTP/3 proxy
+  identities. Current live jobs `job-ab7484669ef348f3b1beadebd76b4715`,
+  `job-ce82d914beb94454a1da82256c6fa3fa`, and
+  `job-63e72fa5845e4096a2edb333f53c1b7a` retained 130, 126, and 188
+  artifacts and were published as diagnostic reports. Every retained result
+  says `role: proxy`; the public catalog uses three gateway IDs and does not
+  place HAProxy in an origin cohort.
 - [x] Reconcile every HTTP/3 public catalog entry to one of: current
   live-proven package, current catalog-only candidate with exact blocker, or
   role-correct removal from the HTTP/3 origin cohort.
@@ -445,8 +590,14 @@ The live breadth floors are met; the combined completion gate below remains
 open because the workers used for the new comparison rows share one physical
 host and therefore do not satisfy the decision-ready topology requirement.
 
-- [ ] Keep Kestrel, Caddy, nginx, and Apache packages aligned across their
-  exact supported HTTP/1.1 and HTTP/2 origin semantics.
+- [x] Keep Kestrel, Caddy, nginx, and Apache packages aligned across their
+  exact supported HTTP/1.1 and HTTP/2 origin semantics. Kestrel, Caddy, and
+  nginx retain separate HTTP/1.1 and h2c-prior-knowledge identities with only
+  the core plaintext/JSON rows they advertise. Apache retains separate HTTP/1
+  and HTTP/2 identities; its h2c row is executor-backed while its TLS/ALPN
+  variant is declared separately as validation-unavailable rather than being
+  attributed to h2c evidence. No package claims an HTTP/1, h2c, or TLS/ALPN
+  result from a different variant.
 - [x] Add Go `net/http` HTTP/1.1 and HTTP/2 origin packages.
 - [x] Add Node.js `node:http` and `node:http2` origin packages.
 - [x] Add Rust hyper HTTP/1.1 and HTTP/2 origin packages.
@@ -455,8 +606,12 @@ host and therefore do not satisfy the decision-ready topology requirement.
   variants; neither mode may provide evidence for the other. The Node, Jetty,
   and Rust comparison rows are explicitly h2c-only, and their public catalog
   copy does not claim TLS/ALPN coverage.
-- [ ] Keep gateways/proxies in a separate cohort and add HAProxy HTTP/1.1 and
+- [x] Keep gateways/proxies in a separate cohort and add HAProxy HTTP/1.1 and
   HTTP/2 gateway packages only after that cohort is represented publicly.
+  The live public entries `haproxy-http1-gateway` and
+  `haproxy-http2-gateway` link directly to the current-version physical-lab
+  reports and explicitly state that they are reverse-proxy results, not
+  origin-server benchmark rows.
 - [ ] Meet both HTTP origin coverage floors and publish decision-ready common
   cohorts without implying cross-protocol rankings.
 
@@ -560,10 +715,26 @@ accepted values are real observed measurements, not decision-ready rankings.
   `ws`, Jetty, uWebSockets, and websocat, preserving websocat's diagnostic-only
   limitations.
 - [x] Add a second RFC 8441 implementation alongside Kestrel HTTP/2 WebSocket.
-- [ ] Add a second RFC 9220 implementation alongside aioquic HTTP/3 WebSocket,
-  preferring ngtcp2/nghttp3 or another cataloged stack with explicit support.
+- [x] Add a second RFC 9220 implementation alongside aioquic HTTP/3 WebSocket.
+  The role-correct second implementation is immutable package
+  `org.protocol-lab.components.implementation.nghttpx-rfc9220-gateway@0.1.1`:
+  nghttpx/nghttp3 is an HTTP/3 RFC 9220 gateway in front of a deterministic
+  package-owned WebSocket backend, never an origin row. Core job
+  `job-cebd0cd04b8840eda9d2168298659587` retained five accepted RFC 9220
+  scenarios; fragmentation job `job-eafc60447e5943a9b403218d3982fc69`
+  retained the fragmented-binary scenario. Publications
+  `pub_91af140b9a47456c8bbba97866c7b5df` and
+  `pub_f9131514592c4baebbe485429cd5e7e4` uploaded and were verified live at
+  `/reports/rack-lab-nghttpx-rfc9220-v011-core-aioquic-rfc9220-websocket-proof-cell-1-matrix`
+  and
+  `/reports/rack-lab-nghttpx-rfc9220-v011-fragmentation-aioquic-rfc9220-websocket-fragmentation-diagnostic-cell-1`.
 - [ ] Keep cleartext, TLS, RFC 8441, and RFC 9220 as separate transport cohorts
   and meet each applicable breadth/evidence floor.
+
+  The nghttpx RFC 9220 gateway results are now a separate `role: proxy`,
+  `external-reference-local` diagnostic cohort. They do not join the aioquic
+  origin, cleartext, TLS, or RFC 8441 rows, and they do not close the remaining
+  multi-role, repeated, physically isolated evidence floors.
 
 Go HTTP/1.1 WebSocket-over-TLS job
 `job-a966072af013436fb79945f306749c26` retained 399 artifacts and seven
@@ -639,7 +810,11 @@ host `r920` and only one outer repetition was retained.
   adopts a stricter requirement.
 - [ ] Require physically separated target/load roles, controlled network/CPU
   conditions, source/image parity, variance within policy, and non-saturation
-  evidence before a result is decision-ready.
+  evidence before a result is decision-ready. Controller inventory verified on
+  2026-07-17: the ready SUT and both ready load workers are all Proxmox VMs
+  labeled `host=r920` with `evidenceTier=lab-vm-single-host`. No physically
+  isolated pairing is presently schedulable, so this remains a lab-topology
+  prerequisite rather than a package-level change.
 - [x] Publish accepted reports through the normal report-import pipeline and
   verify their protocol, implementation, workload, run, artifact, and
   comparison pages on `lab.incursa.com`.

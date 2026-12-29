@@ -1,24 +1,32 @@
 {
   "go": {
-    "version": "1.26.x",
+    "version": "1.26.5",
     "module": "incursa.com/protocol-lab/adapters/quicgo"
   },
   "dependencies": [
     {
       "name": "github.com/quic-go/quic-go",
-      "version": "v0.60.0"
+      "version": "v0.60.0",
+      "licenseExpression": "MIT",
+      "source": "https://github.com/quic-go/quic-go/tree/v0.60.0"
     },
     {
       "name": "golang.org/x/crypto",
-      "version": "v0.51.0"
+      "version": "v0.53.0",
+      "licenseExpression": "BSD-3-Clause",
+      "source": "https://go.googlesource.com/crypto/+/refs/tags/v0.53.0"
     },
     {
       "name": "golang.org/x/net",
-      "version": "v0.55.0"
+      "version": "v0.55.0",
+      "licenseExpression": "BSD-3-Clause",
+      "source": "https://go.googlesource.com/net/+/refs/tags/v0.55.0"
     },
     {
       "name": "golang.org/x/sys",
-      "version": "v0.45.0"
+      "version": "v0.46.0",
+      "licenseExpression": "BSD-3-Clause",
+      "source": "https://go.googlesource.com/sys/+/refs/tags/v0.46.0"
     }
   ]
 }

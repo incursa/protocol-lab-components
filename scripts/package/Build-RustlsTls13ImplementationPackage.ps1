@@ -4,28 +4,60 @@ param(
     [string]$Root=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path,
     [string]$OutputRoot=(Join-Path $Root 'artifacts/packages'),
     [string]$Toolchain='',
-    [switch]$AllowDirtySource
+    [switch]$AllowDirtySource,
+    [switch]$AllowCrossCompile
 )
 
 $ErrorActionPreference='Stop'
+if (-not $AllowCrossCompile) {
+    if ($RuntimeIdentifier -eq 'win-x64' -and -not $IsWindows) { throw 'The win-x64 rustls package must be built and tested on Windows.' }
+    if ($RuntimeIdentifier -eq 'linux-x64' -and -not $IsLinux) { throw 'The linux-x64 rustls package must be built and tested on Linux.' }
+}
+if ([string]::IsNullOrWhiteSpace($Toolchain)) {
+    $Toolchain = if ($IsWindows) { 'stable-x86_64-pc-windows-gnu' } else { 'stable-x86_64-unknown-linux-gnu' }
+}
 $Root=[IO.Path]::GetFullPath($Root);$OutputRoot=[IO.Path]::GetFullPath($OutputRoot)
 $componentName='rustls-tls13';$componentRoot=Join-Path $Root "implementations/$componentName";$sourceRoot=Join-Path $componentRoot 'source'
-if($RuntimeIdentifier-eq'win-x64'-and-not$IsWindows){throw 'The win-x64 rustls package must be built and tested on Windows.'}
-if($RuntimeIdentifier-eq'linux-x64'-and-not$IsLinux){throw 'The linux-x64 rustls package must be built and tested on Linux.'}
-if([string]::IsNullOrWhiteSpace($Toolchain)){$Toolchain=if($IsWindows){'stable-x86_64-pc-windows-gnu'}else{'stable'}}
 & cargo "+$Toolchain" test --locked --manifest-path (Join-Path $sourceRoot 'Cargo.toml')
 if($LASTEXITCODE-ne 0){throw 'rustls TLS 1.3 target tests failed.'}
-$rid=switch($RuntimeIdentifier){
-    'win-x64'{@{os='windows';arch='x64';target=$null;name='rustls-tls13.exe';source='target/release/protocol-lab-rustls-tls13-target.exe'}}
-    'linux-x64'{@{os='linux';arch='x64';target=$null;name='rustls-tls13';source='target/release/protocol-lab-rustls-tls13-target'}}
+$rid = switch ($RuntimeIdentifier) {
+    'win-x64' {
+        @{
+            os = 'windows'
+            arch = 'x64'
+            name = 'rustls-tls13.exe'
+            binary = 'protocol-lab-rustls-tls13-target.exe'
+            target = if (-not $IsWindows) { 'x86_64-pc-windows-gnu' }
+        }
+    }
+    'linux-x64' {
+        @{
+            os = 'linux'
+            arch = 'x64'
+            name = 'rustls-tls13'
+            binary = 'protocol-lab-rustls-tls13-target'
+            target = if (-not $IsLinux) { 'x86_64-unknown-linux-musl' }
+        }
+    }
 }
+$releaseRoot = if ($rid.target) { "target/$($rid.target)/release" } else { 'target/release' }
 $buildArgs=@("+$Toolchain",'build','--locked','--release','--manifest-path',(Join-Path $sourceRoot 'Cargo.toml'))
-& cargo @buildArgs
-if($LASTEXITCODE-ne 0){throw "rustls TLS 1.3 target build failed for $RuntimeIdentifier."}
+if($rid.target){$buildArgs+=@('--target',$rid.target)}
+$savedLinker=$env:CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER
+try{
+    if($RuntimeIdentifier-eq'linux-x64'-and$IsWindows){
+        $sysroot=& rustc "+$Toolchain" --print sysroot
+        if($LASTEXITCODE-ne 0){throw 'Unable to resolve the pinned Rust sysroot.'}
+        $env:CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER=Join-Path $sysroot 'lib/rustlib/x86_64-pc-windows-gnu/bin/rust-lld.exe'
+        if(-not(Test-Path $env:CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER)){throw 'rust-lld is unavailable for the Linux musl package build.'}
+    }
+    & cargo @buildArgs
+    if($LASTEXITCODE-ne 0){throw "rustls TLS 1.3 target build failed for $RuntimeIdentifier."}
+}finally{$env:CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER=$savedLinker}
 $staging=Join-Path $OutputRoot "$componentName/$RuntimeIdentifier";$packageRoot=Join-Path $staging 'package'
 Remove-Item -LiteralPath $staging -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force (Join-Path $packageRoot "bin/$RuntimeIdentifier"),(Join-Path $packageRoot 'implementations'),(Join-Path $packageRoot 'certs')|Out-Null
-Copy-Item -LiteralPath (Join-Path $sourceRoot $rid.source) -Destination (Join-Path $packageRoot "bin/$RuntimeIdentifier/$($rid.name)")
+Copy-Item -LiteralPath (Join-Path $sourceRoot "$releaseRoot/$($rid.binary)") -Destination (Join-Path $packageRoot "bin/$RuntimeIdentifier/$($rid.name)")
 Copy-Item -LiteralPath (Join-Path $componentRoot 'protocol-lab-package.json'),(Join-Path $componentRoot 'toolchain.json'),(Join-Path $componentRoot 'THIRD-PARTY-NOTICES.md') -Destination $packageRoot
 Copy-Item -LiteralPath (Join-Path $componentRoot 'implementations/rustls-tls13.yaml') -Destination (Join-Path $packageRoot 'implementations')
 Copy-Item -LiteralPath (Join-Path $sourceRoot 'Cargo.lock') -Destination $packageRoot

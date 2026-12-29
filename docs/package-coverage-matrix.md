@@ -1,5 +1,7 @@
 # ProtocolLab Package Coverage Matrix
 
+> Historical evidence record: versions, hashes, commits, publications, and controller job IDs below identify immutable proof. They are not claims about the latest package, deployment, or controller inventory. Use package manifests and the owning controller for live availability.
+
 Observed: 2026-07-15
 
 This matrix tracks reusable component package coverage for implementations and executors that should be visible in ProtocolLab comparisons. It separates package inventory from proof quality: `supported` means the package metadata and wrapper advertise the row; live benchmark or conformance evidence remains tied to report artifacts.
@@ -46,7 +48,7 @@ This matrix tracks reusable component package coverage for implementations and e
 | `aioquic-rfc9220-websocket` | source executor package present | corrected `0.3.0` exact six-ID RFC9220 executor plus origin-server `aioquic-http3@0.3.0`; it requires authenticated certificate proof, exact sustained profiles, executor/generator/parser identities, archive and immutable image digests, bounded raw artifacts, and fail-closed selection |
 | `h3spec-http3-qpack` scenario pack | missing | added `org.protocol-lab.components.scenario.h3spec-http3-qpack` with suite `h3spec-http3-qpack-focused` bound to `h3spec-http3-qpack` |
 | `http3-peer-characterization` scenario pack | missing | added `org.protocol-lab.components.scenario.http3-peer-characterization` with suite `http3-peer-characterization` for diagnostic external peer rows |
-| HTTP/3 WebSocket scenario pack | missing | immutable corrected `org.protocol-lab.components.scenario.http3-websocket-performance@0.2.2` authority-locks the six RFC9220 v2 scenarios and exact `websocket-smoke`/`diagnostic` profiles |
+| HTTP/3 WebSocket scenario pack | missing | immutable corrected `org.protocol-lab.components.scenario.http3-websocket-performance@0.2.3` authority-locks the six RFC9220 v2 scenarios and exact `websocket-smoke`/`diagnostic` profiles |
 | `go-http1-executor` | missing | local diagnostic package `org.protocol-lab.components.executor.go-http1-executor@0.3.0`; exact HTTP/1.1 validation plus pinned `oha@1.15.0` load generation |
 | `go-http2-executor` | missing | local diagnostic package `org.protocol-lab.components.executor.go-http2-executor@0.3.0`; exact h2c smoke, diagnostic, and `16/128/8` balanced-round-robin comparison shapes |
 | `apache-http1` | missing | added `org.protocol-lab.components.implementation.apache-http1@0.1.0`; unmodified digest-pinned Apache httpd, exact HTTP/1.1 plaintext/JSON executor proof, and deterministic non-advertised download/header fixtures |
@@ -174,7 +176,7 @@ This matrix tracks reusable component package coverage for implementations and e
 
 The controller also contains earlier immutable uploads from the Caddy, nginx, quic-go, aioquic, Kestrel, quiche, and ngtcp2 correction sequences. Do not use superseded or overbroad uploads for ranking. Use Caddy `0.1.9`, nginx `0.1.9`, quic-go HTTP/3 `0.1.8`, Kestrel `0.1.8`, quiche `0.1.10`, and ngtcp2 `0.1.9` for current h3spec/QPACK rows; aioquic `0.3.3` remains the immutable h3spec/QPACK proof and `0.3.4` is the current 64 KiB payload proof. Use other cited older immutable versions only for retained payload or peer-characterization rows. The quiche current proof includes two explicit conformance failures and neither peer target has an accepted performance measurement.
 
-## Remaining Ranked Gaps
+## Recorded ranked gaps
 
 | Rank | Gap | Value | Blocker |
 | --- | --- | --- | --- |

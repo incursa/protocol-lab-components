@@ -37,8 +37,14 @@ pwsh ./scripts/package/Build-QuicGoRawLoadPackage.ps1 -RuntimeIdentifier linux-x
 The package artifact is written under `artifacts/packages/` as:
 
 ```text
-org.protocol-lab.components.executor.quic-go-raw-load.0.1.14.<rid>.plabpkg
+org.protocol-lab.components.executor.quic-go-raw-load.0.1.15.<rid>.plabpkg
 ```
+
+Each package contains `third-party-licenses/index.json` and the upstream
+license/notice files for the non-standard-library modules linked into that
+runtime build. `toolchain.json` records the exact module versions, SPDX license
+expressions, and source pins; the builder fails if a resolved module is
+unlisted or a module license file is missing.
 
 ## Local Wrapper
 
@@ -72,7 +78,9 @@ pwsh ./executors/quic-go-raw-load/execute.ps1 --sni localhost --alpn plab-raw-qu
 
 `quic.transport.cancellation.reset-stream` is declared by the scenario pack as pending. The current load executor does not yet drive reset/cancellation classification.
 
-Version `0.1.14` preserves the underlying transport read failure when a duplex
+Version `0.1.15` pins the current Go module closure and includes its license
+texts and index in both runtime packages. Version `0.1.14` preserves the
+underlying transport read failure when a duplex
 response is truncated, so diagnostics retain both the exact byte mismatch and
 the QUIC read error. Version `0.1.13` fixes the public package declaration for the already-proven
 exact-content sustained 256x64KiB server-to-client download lane.

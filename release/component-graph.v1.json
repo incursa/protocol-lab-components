@@ -1,0 +1,1833 @@
+{
+  "schemaVersion": "protocol-lab.component-graph.v1",
+  "repository": "https://github.com/incursa/protocol-lab-components",
+  "unmodeledPackagePolicy": "validate-all-and-full-build-dry-run-no-release",
+  "sharedInputs": [
+    {
+      "id": "shared.package-builder",
+      "kind": "shared-helper",
+      "paths": [
+        "scripts/package/Build-ProtocolLabComponentPackage.ps1"
+      ]
+    },
+    {
+      "id": "shared.manifest-validator",
+      "kind": "shared-helper",
+      "paths": [
+        "scripts/package/Validate-ProtocolLabComponentManifests.ps1"
+      ]
+    },
+    {
+      "id": "shared.secure-dns-certificates",
+      "kind": "fixture",
+      "paths": [
+        "implementations/go-dns-dot/certs"
+      ]
+    }
+  ],
+  "templates": [
+    {
+      "id": "component-templates",
+      "paths": [
+        "templates"
+      ]
+    }
+  ],
+  "components": [
+    {
+      "id": "http2-performance-scenarios",
+      "packageId": "org.protocol-lab.components.scenario.http2-performance",
+      "packageRoot": "scenarios/http2-performance",
+      "kind": "scenario-pack",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-Http2PerformanceScenarioPackage.ps1",
+        "arguments": []
+      },
+      "inputs": {
+        "payload": ["scenarios/http2-performance"],
+        "buildRecipe": ["scripts/package/Build-Http2PerformanceScenarioPackage.ps1"],
+        "shared": ["shared.package-builder"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [],
+      "reverseDependencies": [
+        "go-http2-executor",
+        "kestrel-http2",
+        "caddy-http2",
+        "nginx-http2",
+        "apache-http2"
+      ],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "go-http2-executor",
+      "packageId": "org.protocol-lab.components.executor.go-http2-executor",
+      "packageRoot": "executors/go-http2-executor",
+      "kind": "test-executor",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-GoHttp2ExecutorPackage.ps1",
+        "arguments": ["linux-x64"]
+      },
+      "inputs": {
+        "payload": ["executors/go-http2-executor"],
+        "buildRecipe": ["scripts/package/Build-GoHttp2ExecutorPackage.ps1"],
+        "shared": ["shared.package-builder"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "go", "version": "1.26.x" },
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [
+        { "componentId": "http2-performance-scenarios", "kind": "compatibility" }
+      ],
+      "reverseDependencies": [],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "http1-performance-scenarios",
+      "packageId": "org.protocol-lab.components.scenario.http1-performance",
+      "packageRoot": "scenarios/http1-performance",
+      "kind": "scenario-pack",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-Http1PerformanceScenarioPackage.ps1",
+        "arguments": []
+      },
+      "inputs": {
+        "payload": ["scenarios/http1-performance"],
+        "buildRecipe": ["scripts/package/Build-Http1PerformanceScenarioPackage.ps1"],
+        "shared": ["shared.package-builder"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [],
+      "reverseDependencies": [
+        "go-http1-executor",
+        "kestrel-http1",
+        "caddy-http1",
+        "nginx-http1",
+        "apache-http1",
+        "go-nethttp-http1",
+        "node-http1"
+      ],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "go-http1-executor",
+      "packageId": "org.protocol-lab.components.executor.go-http1-executor",
+      "packageRoot": "executors/go-http1-executor",
+      "kind": "test-executor",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-GoHttp1ExecutorPackage.ps1",
+        "arguments": ["linux-x64"]
+      },
+      "inputs": {
+        "payload": ["executors/go-http1-executor"],
+        "buildRecipe": ["scripts/package/Build-GoHttp1ExecutorPackage.ps1"],
+        "shared": ["shared.package-builder"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "go", "version": "1.26.x" },
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [
+        { "componentId": "http1-performance-scenarios", "kind": "compatibility" }
+      ],
+      "reverseDependencies": [],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "kestrel-http1",
+      "packageId": "org.protocol-lab.components.implementation.kestrel-http1",
+      "packageRoot": "implementations/kestrel-http1",
+      "kind": "implementation",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-KestrelHttp1Package.ps1",
+        "arguments": ["linux-x64"]
+      },
+      "inputs": {
+        "payload": ["implementations/kestrel-http1"],
+        "buildRecipe": ["scripts/package/Build-KestrelHttp1Package.ps1"],
+        "shared": ["shared.package-builder"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "dotnet-sdk", "version": "10.0.x" },
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [
+        { "componentId": "http1-performance-scenarios", "kind": "compatibility" }
+      ],
+      "reverseDependencies": [],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "caddy-http1",
+      "packageId": "org.protocol-lab.components.implementation.caddy-http1",
+      "packageRoot": "implementations/caddy-http1",
+      "kind": "implementation",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-CaddyHttp1Package.ps1",
+        "arguments": []
+      },
+      "inputs": {
+        "payload": ["implementations/caddy-http1"],
+        "buildRecipe": ["scripts/package/Build-CaddyHttp1Package.ps1"],
+        "shared": ["shared.package-builder"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "docker", "version": "declared-runtime" },
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [
+        { "componentId": "http1-performance-scenarios", "kind": "compatibility" }
+      ],
+      "reverseDependencies": [],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "nginx-http1",
+      "packageId": "org.protocol-lab.components.implementation.nginx-http1",
+      "packageRoot": "implementations/nginx-http1",
+      "kind": "implementation",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-NginxHttp1Package.ps1",
+        "arguments": []
+      },
+      "inputs": {
+        "payload": ["implementations/nginx-http1"],
+        "buildRecipe": ["scripts/package/Build-NginxHttp1Package.ps1"],
+        "shared": ["shared.package-builder"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "docker", "version": "declared-runtime" },
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [
+        { "componentId": "http1-performance-scenarios", "kind": "compatibility" }
+      ],
+      "reverseDependencies": [],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "apache-http1",
+      "packageId": "org.protocol-lab.components.implementation.apache-http1",
+      "packageRoot": "implementations/apache-http1",
+      "kind": "implementation",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-ApacheHttp1Package.ps1",
+        "arguments": []
+      },
+      "inputs": {
+        "payload": ["implementations/apache-http1"],
+        "buildRecipe": ["scripts/package/Build-ApacheHttp1Package.ps1"],
+        "shared": ["shared.package-builder"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "docker", "version": "declared-runtime" },
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [
+        { "componentId": "http1-performance-scenarios", "kind": "compatibility" }
+      ],
+      "reverseDependencies": [],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "dns-classic-calibration",
+      "packageId": "org.protocol-lab.components.scenario.dns-classic-calibration",
+      "packageRoot": "scenarios/dns-classic-calibration",
+      "kind": "scenario-pack",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-DnsClassicCalibrationScenarioPackage.ps1",
+        "arguments": []
+      },
+      "inputs": {
+        "payload": ["scenarios/dns-classic-calibration"],
+        "buildRecipe": ["scripts/package/Build-DnsClassicCalibrationScenarioPackage.ps1"],
+        "shared": ["shared.package-builder"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [],
+      "reverseDependencies": [
+        "go-dns-udp-executor",
+        "go-dns-tcp-executor",
+        "go-dns-classic-authority",
+        "bind9-classic-authority",
+        "technitium-classic-authority"
+      ],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "go-dns-udp-executor",
+      "packageId": "org.protocol-lab.components.executor.go-dns-udp-executor",
+      "packageRoot": "executors/go-dns-udp-executor",
+      "kind": "test-executor",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-GoDnsUdpExecutorPackage.ps1",
+        "arguments": ["linux-x64"]
+      },
+      "inputs": {
+        "payload": ["executors/go-dns-udp-executor"],
+        "buildRecipe": ["scripts/package/Build-GoDnsUdpExecutorPackage.ps1"],
+        "shared": ["shared.package-builder"],
+        "fixtures": ["executors/dns-classic-fixture"],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "go", "version": "1.26.x" },
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [
+        { "componentId": "dns-classic-calibration", "kind": "compatibility" }
+      ],
+      "reverseDependencies": [],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "go-dns-tcp-executor",
+      "packageId": "org.protocol-lab.components.executor.go-dns-tcp-executor",
+      "packageRoot": "executors/go-dns-tcp-executor",
+      "kind": "test-executor",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-GoDnsTcpExecutorPackage.ps1",
+        "arguments": ["linux-x64"]
+      },
+      "inputs": {
+        "payload": ["executors/go-dns-tcp-executor"],
+        "buildRecipe": ["scripts/package/Build-GoDnsTcpExecutorPackage.ps1"],
+        "shared": ["shared.package-builder"],
+        "fixtures": ["executors/dns-classic-fixture"],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "go", "version": "1.26.x" },
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [
+        { "componentId": "dns-classic-calibration", "kind": "compatibility" }
+      ],
+      "reverseDependencies": [],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "go-dns-classic-authority",
+      "packageId": "org.protocol-lab.components.implementation.go-dns-classic-authority",
+      "packageRoot": "implementations/go-dns-classic-authority",
+      "kind": "implementation",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-GoDnsClassicAuthorityPackage.ps1",
+        "arguments": ["linux-x64"]
+      },
+      "inputs": {
+        "payload": ["implementations/go-dns-classic-authority"],
+        "buildRecipe": ["scripts/package/Build-GoDnsClassicAuthorityPackage.ps1"],
+        "shared": ["shared.package-builder"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "go", "version": "1.26.x" },
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [
+        { "componentId": "dns-classic-calibration", "kind": "compatibility" }
+      ],
+      "reverseDependencies": [],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "bind9-classic-authority",
+      "packageId": "org.protocol-lab.components.implementation.bind9-classic-authority",
+      "packageRoot": "implementations/bind9-classic-authority",
+      "kind": "implementation",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-Bind9ClassicAuthorityPackage.ps1",
+        "arguments": []
+      },
+      "inputs": {
+        "payload": ["implementations/bind9-classic-authority"],
+        "buildRecipe": ["scripts/package/Build-Bind9ClassicAuthorityPackage.ps1"],
+        "shared": ["shared.package-builder"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "docker", "version": "declared-runtime" },
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [
+        { "componentId": "dns-classic-calibration", "kind": "compatibility" }
+      ],
+      "reverseDependencies": [],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "technitium-classic-authority",
+      "packageId": "org.protocol-lab.components.implementation.technitium-classic-authority",
+      "packageRoot": "implementations/technitium-classic-authority",
+      "kind": "implementation",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-TechnitiumClassicAuthorityPackage.ps1",
+        "arguments": []
+      },
+      "inputs": {
+        "payload": ["implementations/technitium-classic-authority"],
+        "buildRecipe": ["scripts/package/Build-TechnitiumClassicAuthorityPackage.ps1"],
+        "shared": ["shared.package-builder"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "docker", "version": "declared-runtime" },
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [
+        { "componentId": "dns-classic-calibration", "kind": "compatibility" }
+      ],
+      "reverseDependencies": [],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "dns-dot-performance",
+      "packageId": "org.protocol-lab.components.scenario.dns-dot-performance",
+      "packageRoot": "scenarios/dns-dot-performance",
+      "kind": "scenario-pack",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-DnsDotPerformanceScenarioPackage.ps1",
+        "arguments": []
+      },
+      "inputs": {
+        "payload": ["scenarios/dns-dot-performance"],
+        "buildRecipe": ["scripts/package/Build-DnsDotPerformanceScenarioPackage.ps1"],
+        "shared": ["shared.package-builder"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [],
+      "reverseDependencies": [
+        "go-dns-dot-executor",
+        "go-dns-dot",
+        "bind9-dot",
+        "bind9-dot-resolver",
+        "knot-resolver-secure-dns-resolver"
+      ],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "dns-doh2-performance",
+      "packageId": "org.protocol-lab.components.scenario.dns-doh2-performance",
+      "packageRoot": "scenarios/dns-doh2-performance",
+      "kind": "scenario-pack",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-DnsDoh2PerformanceScenarioPackage.ps1",
+        "arguments": []
+      },
+      "inputs": {
+        "payload": ["scenarios/dns-doh2-performance"],
+        "buildRecipe": ["scripts/package/Build-DnsDoh2PerformanceScenarioPackage.ps1"],
+        "shared": ["shared.package-builder"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [],
+      "reverseDependencies": [
+        "go-dns-doh2-executor",
+        "go-dns-doh2",
+        "bind9-doh2",
+        "unbound-doh2-resolver",
+        "knot-resolver-secure-dns-resolver"
+      ],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "go-dns-dot-executor",
+      "packageId": "org.protocol-lab.components.executor.go-dns-dot-executor",
+      "packageRoot": "executors/go-dns-dot-executor",
+      "kind": "test-executor",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-GoDnsDotExecutorPackage.ps1",
+        "arguments": ["linux-x64"]
+      },
+      "inputs": {
+        "payload": ["executors/go-dns-dot-executor"],
+        "buildRecipe": ["scripts/package/Build-GoDnsDotExecutorPackage.ps1"],
+        "shared": ["shared.package-builder"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "go", "version": "1.26.x" },
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [
+        { "componentId": "dns-dot-performance", "kind": "compatibility" }
+      ],
+      "reverseDependencies": [],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "go-dns-doh2-executor",
+      "packageId": "org.protocol-lab.components.executor.go-dns-doh2-executor",
+      "packageRoot": "executors/go-dns-doh2-executor",
+      "kind": "test-executor",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-GoDnsDoh2ExecutorPackage.ps1",
+        "arguments": ["linux-x64"]
+      },
+      "inputs": {
+        "payload": ["executors/go-dns-doh2-executor"],
+        "buildRecipe": ["scripts/package/Build-GoDnsDoh2ExecutorPackage.ps1"],
+        "shared": ["shared.package-builder", "shared.secure-dns-certificates"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "go", "version": "1.26.x" },
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [
+        { "componentId": "dns-doh2-performance", "kind": "compatibility" }
+      ],
+      "reverseDependencies": [],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "go-dns-dot",
+      "packageId": "org.protocol-lab.components.implementation.go-dns-dot",
+      "packageRoot": "implementations/go-dns-dot",
+      "kind": "implementation",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-GoDnsDotPackage.ps1",
+        "arguments": ["linux-x64"]
+      },
+      "inputs": {
+        "payload": ["implementations/go-dns-dot"],
+        "buildRecipe": ["scripts/package/Build-GoDnsDotPackage.ps1"],
+        "shared": ["shared.package-builder", "shared.secure-dns-certificates"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "go", "version": "1.26.x" },
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [
+        { "componentId": "dns-dot-performance", "kind": "compatibility" }
+      ],
+      "reverseDependencies": [],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "go-dns-doh2",
+      "packageId": "org.protocol-lab.components.implementation.go-dns-doh2",
+      "packageRoot": "implementations/go-dns-doh2",
+      "kind": "implementation",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-GoDnsDoh2Package.ps1",
+        "arguments": ["linux-x64"]
+      },
+      "inputs": {
+        "payload": ["implementations/go-dns-doh2"],
+        "buildRecipe": ["scripts/package/Build-GoDnsDoh2Package.ps1"],
+        "shared": ["shared.package-builder", "shared.secure-dns-certificates"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "go", "version": "1.26.x" },
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [
+        { "componentId": "dns-doh2-performance", "kind": "compatibility" }
+      ],
+      "reverseDependencies": [],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "bind9-dot",
+      "packageId": "org.protocol-lab.components.implementation.bind9-dot",
+      "packageRoot": "implementations/bind9-dot",
+      "kind": "implementation",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-Bind9DotPackage.ps1",
+        "arguments": []
+      },
+      "inputs": {
+        "payload": ["implementations/bind9-dot"],
+        "buildRecipe": ["scripts/package/Build-Bind9DotPackage.ps1"],
+        "shared": ["shared.package-builder"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "docker", "version": "declared-runtime" },
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [
+        { "componentId": "dns-dot-performance", "kind": "compatibility" }
+      ],
+      "reverseDependencies": [],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "bind9-dot-resolver",
+      "packageId": "org.protocol-lab.components.implementation.bind9-dot-resolver",
+      "packageRoot": "implementations/bind9-dot-resolver",
+      "kind": "implementation",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-Bind9DotResolverPackage.ps1",
+        "arguments": []
+      },
+      "inputs": {
+        "payload": ["implementations/bind9-dot-resolver"],
+        "buildRecipe": ["scripts/package/Build-Bind9DotResolverPackage.ps1"],
+        "shared": ["shared.package-builder"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "docker", "version": "declared-runtime" },
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [
+        { "componentId": "dns-dot-performance", "kind": "compatibility" }
+      ],
+      "reverseDependencies": [],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "bind9-doh2",
+      "packageId": "org.protocol-lab.components.implementation.bind9-doh2",
+      "packageRoot": "implementations/bind9-doh2",
+      "kind": "implementation",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-Bind9Doh2Package.ps1",
+        "arguments": []
+      },
+      "inputs": {
+        "payload": ["implementations/bind9-doh2"],
+        "buildRecipe": ["scripts/package/Build-Bind9Doh2Package.ps1"],
+        "shared": ["shared.package-builder"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "docker", "version": "declared-runtime" },
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [
+        { "componentId": "dns-doh2-performance", "kind": "compatibility" }
+      ],
+      "reverseDependencies": [],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "unbound-doh2-resolver",
+      "packageId": "org.protocol-lab.components.implementation.unbound-doh2-resolver",
+      "packageRoot": "implementations/unbound-doh2-resolver",
+      "kind": "implementation",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-UnboundDoh2ResolverPackage.ps1",
+        "arguments": []
+      },
+      "inputs": {
+        "payload": ["implementations/unbound-doh2-resolver"],
+        "buildRecipe": ["scripts/package/Build-UnboundDoh2ResolverPackage.ps1"],
+        "shared": ["shared.package-builder"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "docker", "version": "declared-runtime" },
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [
+        { "componentId": "dns-doh2-performance", "kind": "compatibility" }
+      ],
+      "reverseDependencies": [],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "knot-resolver-secure-dns-resolver",
+      "packageId": "org.protocol-lab.components.implementation.knot-resolver-secure-dns-resolver",
+      "packageRoot": "implementations/knot-resolver-secure-dns-resolver",
+      "kind": "implementation",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-KnotResolverSecureDnsResolverPackage.ps1",
+        "arguments": []
+      },
+      "inputs": {
+        "payload": ["implementations/knot-resolver-secure-dns-resolver"],
+        "buildRecipe": ["scripts/package/Build-KnotResolverSecureDnsResolverPackage.ps1"],
+        "shared": ["shared.package-builder"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "docker", "version": "declared-runtime" },
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [
+        { "componentId": "dns-dot-performance", "kind": "compatibility" },
+        { "componentId": "dns-doh2-performance", "kind": "compatibility" }
+      ],
+      "reverseDependencies": [],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "dns-doh3-performance",
+      "packageId": "org.protocol-lab.components.scenario.dns-doh3-performance",
+      "packageRoot": "scenarios/dns-doh3-performance",
+      "kind": "scenario-pack",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-DnsDoh3PerformanceScenarioPackage.ps1",
+        "arguments": []
+      },
+      "inputs": {
+        "payload": ["scenarios/dns-doh3-performance"],
+        "buildRecipe": ["scripts/package/Build-DnsDoh3PerformanceScenarioPackage.ps1"],
+        "shared": ["shared.package-builder"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [],
+      "reverseDependencies": [
+        "go-dns-doh3-executor",
+        "go-dns-doh3"
+      ],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "dns-doq-performance",
+      "packageId": "org.protocol-lab.components.scenario.dns-doq-performance",
+      "packageRoot": "scenarios/dns-doq-performance",
+      "kind": "scenario-pack",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-DnsDoqPerformanceScenarioPackage.ps1",
+        "arguments": []
+      },
+      "inputs": {
+        "payload": ["scenarios/dns-doq-performance"],
+        "buildRecipe": ["scripts/package/Build-DnsDoqPerformanceScenarioPackage.ps1"],
+        "shared": ["shared.package-builder"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [],
+      "reverseDependencies": [
+        "go-dns-doq-executor",
+        "go-dns-doq"
+      ],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "go-dns-doh3-executor",
+      "packageId": "org.protocol-lab.components.executor.go-dns-doh3-executor",
+      "packageRoot": "executors/go-dns-doh3-executor",
+      "kind": "test-executor",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-GoDnsDoh3ExecutorPackage.ps1",
+        "arguments": ["linux-x64"]
+      },
+      "inputs": {
+        "payload": ["executors/go-dns-doh3-executor"],
+        "buildRecipe": ["scripts/package/Build-GoDnsDoh3ExecutorPackage.ps1"],
+        "shared": ["shared.package-builder", "shared.secure-dns-certificates"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "go", "version": "1.26.x" },
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [
+        { "componentId": "dns-doh3-performance", "kind": "compatibility" }
+      ],
+      "reverseDependencies": [],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "go-dns-doq-executor",
+      "packageId": "org.protocol-lab.components.executor.go-dns-doq-executor",
+      "packageRoot": "executors/go-dns-doq-executor",
+      "kind": "test-executor",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-GoDnsDoqExecutorPackage.ps1",
+        "arguments": ["linux-x64"]
+      },
+      "inputs": {
+        "payload": ["executors/go-dns-doq-executor"],
+        "buildRecipe": ["scripts/package/Build-GoDnsDoqExecutorPackage.ps1"],
+        "shared": ["shared.package-builder", "shared.secure-dns-certificates"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "go", "version": "1.26.x" },
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [
+        { "componentId": "dns-doq-performance", "kind": "compatibility" }
+      ],
+      "reverseDependencies": [],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "go-dns-doh3",
+      "packageId": "org.protocol-lab.components.implementation.go-dns-doh3",
+      "packageRoot": "implementations/go-dns-doh3",
+      "kind": "implementation",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-GoDnsDoh3Package.ps1",
+        "arguments": ["linux-x64"]
+      },
+      "inputs": {
+        "payload": ["implementations/go-dns-doh3"],
+        "buildRecipe": ["scripts/package/Build-GoDnsDoh3Package.ps1"],
+        "shared": ["shared.package-builder", "shared.secure-dns-certificates"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "go", "version": "1.26.x" },
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [
+        { "componentId": "dns-doh3-performance", "kind": "compatibility" }
+      ],
+      "reverseDependencies": [],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "go-dns-doq",
+      "packageId": "org.protocol-lab.components.implementation.go-dns-doq",
+      "packageRoot": "implementations/go-dns-doq",
+      "kind": "implementation",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-GoDnsDoqPackage.ps1",
+        "arguments": ["linux-x64"]
+      },
+      "inputs": {
+        "payload": ["implementations/go-dns-doq"],
+        "buildRecipe": ["scripts/package/Build-GoDnsDoqPackage.ps1"],
+        "shared": ["shared.package-builder", "shared.secure-dns-certificates"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "go", "version": "1.26.x" },
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [
+        { "componentId": "dns-doq-performance", "kind": "compatibility" }
+      ],
+      "reverseDependencies": [],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "http3-peer-characterization",
+      "packageId": "org.protocol-lab.components.scenario.http3-peer-characterization",
+      "packageRoot": "scenarios/http3-peer-characterization",
+      "kind": "scenario-pack",
+      "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-Http3PeerCharacterizationScenarioPackage.ps1", "arguments": [] },
+      "inputs": {
+        "payload": ["scenarios/http3-peer-characterization"],
+        "buildRecipe": ["scripts/package/Build-Http3PeerCharacterizationScenarioPackage.ps1"],
+        "shared": ["shared.package-builder"],
+        "fixtures": [], "templates": [],
+        "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }],
+        "toolchains": [{ "id": "powershell", "version": "7" }]
+      },
+      "dependsOn": [],
+      "reverseDependencies": ["curl-http3-client", "xquic-http3-client", "lsquic-http3", "neqo-http3", "ngtcp2-http3", "quiche-http3", "xquic-http3"],
+      "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "curl-http3-client",
+      "packageId": "org.protocol-lab.components.executor.curl-http3-client",
+      "packageRoot": "executors/curl-http3-client",
+      "kind": "test-executor", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-CurlHttp3ClientPackage.ps1", "arguments": [] },
+      "inputs": {
+        "payload": ["executors/curl-http3-client"],
+        "buildRecipe": ["scripts/package/Build-CurlHttp3ClientPackage.ps1"],
+        "shared": ["shared.package-builder"], "fixtures": [], "templates": [],
+        "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }],
+        "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }]
+      },
+      "dependsOn": [{ "componentId": "http3-peer-characterization", "kind": "compatibility" }, { "componentId": "h3spec-http3-qpack-scenarios", "kind": "compatibility" }],
+      "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "xquic-http3-client",
+      "packageId": "org.protocol-lab.components.executor.xquic-http3-client",
+      "packageRoot": "executors/xquic-http3-client",
+      "kind": "test-executor", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-XquicHttp3ClientPackage.ps1", "arguments": [] },
+      "inputs": {
+        "payload": ["executors/xquic-http3-client"],
+        "buildRecipe": ["scripts/package/Build-XquicHttp3ClientPackage.ps1"],
+        "shared": ["shared.package-builder"], "fixtures": [], "templates": [],
+        "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }],
+        "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }]
+      },
+      "dependsOn": [{ "componentId": "http3-peer-characterization", "kind": "compatibility" }],
+      "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "lsquic-http3",
+      "packageId": "org.protocol-lab.components.implementation.lsquic-http3",
+      "packageRoot": "implementations/lsquic-http3",
+      "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-LsquicHttp3Package.ps1", "arguments": [] },
+      "inputs": {
+        "payload": ["implementations/lsquic-http3"],
+        "buildRecipe": ["scripts/package/Build-LsquicHttp3Package.ps1"],
+        "shared": ["shared.package-builder"], "fixtures": [], "templates": [],
+        "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }],
+        "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }]
+      },
+      "dependsOn": [{ "componentId": "http3-peer-characterization", "kind": "compatibility" }],
+      "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "neqo-http3",
+      "packageId": "org.protocol-lab.components.implementation.neqo-http3",
+      "packageRoot": "implementations/neqo-http3",
+      "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-NeqoHttp3Package.ps1", "arguments": [] },
+      "inputs": {
+        "payload": ["implementations/neqo-http3"],
+        "buildRecipe": ["scripts/package/Build-NeqoHttp3Package.ps1"],
+        "shared": ["shared.package-builder"], "fixtures": [], "templates": [],
+        "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }],
+        "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }]
+      },
+      "dependsOn": [{ "componentId": "http3-peer-characterization", "kind": "compatibility" }],
+      "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "ngtcp2-http3",
+      "packageId": "org.protocol-lab.components.implementation.ngtcp2-http3",
+      "packageRoot": "implementations/ngtcp2-http3",
+      "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-Ngtcp2Http3Package.ps1", "arguments": [] },
+      "inputs": {
+        "payload": ["implementations/ngtcp2-http3"],
+        "buildRecipe": ["scripts/package/Build-Ngtcp2Http3Package.ps1"],
+        "shared": ["shared.package-builder"], "fixtures": [], "templates": [],
+        "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }],
+        "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }]
+      },
+      "dependsOn": [{ "componentId": "http3-peer-characterization", "kind": "compatibility" }, { "componentId": "h3spec-http3-qpack-scenarios", "kind": "compatibility" }],
+      "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "quiche-http3",
+      "packageId": "org.protocol-lab.components.implementation.quiche-http3",
+      "packageRoot": "implementations/quiche-http3",
+      "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-QuicheHttp3Package.ps1", "arguments": [] },
+      "inputs": {
+        "payload": ["implementations/quiche-http3"],
+        "buildRecipe": ["scripts/package/Build-QuicheHttp3Package.ps1"],
+        "shared": ["shared.package-builder"], "fixtures": [], "templates": [],
+        "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }],
+        "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }]
+      },
+      "dependsOn": [{ "componentId": "http3-peer-characterization", "kind": "compatibility" }, { "componentId": "h3spec-http3-qpack-scenarios", "kind": "compatibility" }],
+      "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "xquic-http3",
+      "packageId": "org.protocol-lab.components.implementation.xquic-http3",
+      "packageRoot": "implementations/xquic-http3",
+      "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-XquicHttp3Package.ps1", "arguments": [] },
+      "inputs": {
+        "payload": ["implementations/xquic-http3"],
+        "buildRecipe": ["scripts/package/Build-XquicHttp3Package.ps1"],
+        "shared": ["shared.package-builder"], "fixtures": [], "templates": [],
+        "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }],
+        "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }]
+      },
+      "dependsOn": [{ "componentId": "http3-peer-characterization", "kind": "compatibility" }],
+      "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "h3spec-http3-qpack-scenarios",
+      "packageId": "org.protocol-lab.components.scenario.h3spec-http3-qpack",
+      "packageRoot": "scenarios/h3spec-http3-qpack", "kind": "scenario-pack", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-H3SpecHttp3QpackScenarioPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["scenarios/h3spec-http3-qpack"], "buildRecipe": ["scripts/package/Build-H3SpecHttp3QpackScenarioPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "powershell", "version": "7" }] },
+      "dependsOn": [],
+      "reverseDependencies": ["h3spec-http3-qpack-executor", "curl-http3-client", "aioquic-http3", "h2o-http3", "nginx-http3", "quic-go-http3", "ngtcp2-http3", "quiche-http3", "kestrel-http3", "caddy-http3"],
+      "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "h3spec-http3-qpack-executor",
+      "packageId": "org.protocol-lab.components.executor.h3spec-http3-qpack",
+      "packageRoot": "executors/h3spec-http3-qpack", "kind": "test-executor", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-H3SpecHttp3QpackPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["executors/h3spec-http3-qpack"], "buildRecipe": ["scripts/package/Build-H3SpecHttp3QpackPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "h3spec-http3-qpack-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "aioquic-http3",
+      "packageId": "org.protocol-lab.components.implementation.aioquic-http3",
+      "packageRoot": "implementations/aioquic-http3", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-AioquicHttp3Package.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/aioquic-http3"], "buildRecipe": ["scripts/package/Build-AioquicHttp3Package.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "h3spec-http3-qpack-scenarios", "kind": "compatibility" }, { "componentId": "aioquic-rfc9220-websocket-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "h2o-http3",
+      "packageId": "org.protocol-lab.components.implementation.h2o-http3",
+      "packageRoot": "implementations/h2o-http3", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-H2oHttp3Package.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/h2o-http3"], "buildRecipe": ["scripts/package/Build-H2oHttp3Package.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "h3spec-http3-qpack-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "nginx-http3",
+      "packageId": "org.protocol-lab.components.implementation.nginx-http3",
+      "packageRoot": "implementations/nginx-http3", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-NginxHttp3Package.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/nginx-http3"], "buildRecipe": ["scripts/package/Build-NginxHttp3Package.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "h3spec-http3-qpack-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "quic-go-http3",
+      "packageId": "org.protocol-lab.components.implementation.quic-go-http3",
+      "packageRoot": "implementations/quic-go-http3", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-QuicGoHttp3Package.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/quic-go-http3"], "buildRecipe": ["scripts/package/Build-QuicGoHttp3Package.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "go", "version": "1.25.x" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "h3spec-http3-qpack-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "grpc-h2-performance",
+      "packageId": "org.protocol-lab.components.scenario.grpc-h2-performance",
+      "packageRoot": "scenarios/grpc-h2-performance", "kind": "scenario-pack", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-GrpcH2PerformanceScenarioPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["scenarios/grpc-h2-performance"], "buildRecipe": ["scripts/package/Build-GrpcH2PerformanceScenarioPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "powershell", "version": "7" }] },
+      "dependsOn": [], "reverseDependencies": ["go-grpc-h2-executor", "go-grpc-h2", "grpc-cpp", "grpc-dotnet", "grpc-java-netty", "grpc-js"], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "go-grpc-h2-executor",
+      "packageId": "org.protocol-lab.components.executor.go-grpc-h2-executor",
+      "packageRoot": "executors/go-grpc-h2-executor", "kind": "test-executor", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-GoGrpcH2ExecutorPackage.ps1", "arguments": ["linux-x64"] },
+      "inputs": { "payload": ["executors/go-grpc-h2-executor"], "buildRecipe": ["scripts/package/Build-GoGrpcH2ExecutorPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "go", "version": "1.26.x" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "grpc-h2-performance", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "go-grpc-h2",
+      "packageId": "org.protocol-lab.components.implementation.go-grpc-h2",
+      "packageRoot": "implementations/go-grpc-h2", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-GoGrpcH2ImplementationPackage.ps1", "arguments": ["linux-x64"] },
+      "inputs": { "payload": ["implementations/go-grpc-h2"], "buildRecipe": ["scripts/package/Build-GoGrpcH2ImplementationPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "go", "version": "1.26.x" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "grpc-h2-performance", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "grpc-cpp",
+      "packageId": "org.protocol-lab.components.implementation.grpc-cpp",
+      "packageRoot": "implementations/grpc-cpp", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-GrpcCppPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/grpc-cpp"], "buildRecipe": ["scripts/package/Build-GrpcCppPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "grpc-h2-performance", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "grpc-dotnet",
+      "packageId": "org.protocol-lab.components.implementation.grpc-dotnet",
+      "packageRoot": "implementations/grpc-dotnet", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-GrpcDotNetPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/grpc-dotnet"], "buildRecipe": ["scripts/package/Build-GrpcDotNetPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "dotnet-sdk", "version": "10.0.x" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "grpc-h2-performance", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "grpc-java-netty",
+      "packageId": "org.protocol-lab.components.implementation.grpc-java-netty",
+      "packageRoot": "implementations/grpc-java-netty", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-GrpcJavaNettyPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/grpc-java-netty"], "buildRecipe": ["scripts/package/Build-GrpcJavaNettyPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "grpc-h2-performance", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "grpc-js",
+      "packageId": "org.protocol-lab.components.implementation.grpc-js",
+      "packageRoot": "implementations/grpc-js", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-GrpcJsPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/grpc-js"], "buildRecipe": ["scripts/package/Build-GrpcJsPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "grpc-h2-performance", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "webtransport-performance",
+      "packageId": "org.protocol-lab.components.scenario.webtransport-performance", "packageRoot": "scenarios/webtransport-performance", "kind": "scenario-pack", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-WebtransportScenarioPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["scenarios/webtransport-performance"], "buildRecipe": ["scripts/package/Build-WebtransportScenarioPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "powershell", "version": "7" }] },
+      "dependsOn": [], "reverseDependencies": ["go-webtransport-executor", "aioquic-webtransport", "webtransport-go"], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "go-webtransport-executor",
+      "packageId": "org.protocol-lab.components.executor.go-webtransport-executor", "packageRoot": "executors/go-webtransport-executor", "kind": "test-executor", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-GoWebtransportExecutorPackage.ps1", "arguments": ["linux-x64"] },
+      "inputs": { "payload": ["executors/go-webtransport-executor"], "buildRecipe": ["scripts/package/Build-GoWebtransportExecutorPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "go", "version": "1.26.x" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "webtransport-performance", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "aioquic-webtransport",
+      "packageId": "org.protocol-lab.components.implementation.aioquic-webtransport", "packageRoot": "implementations/aioquic-webtransport", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-AioquicWebtransportPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/aioquic-webtransport"], "buildRecipe": ["scripts/package/Build-AioquicWebtransportPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "webtransport-performance", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "webtransport-go",
+      "packageId": "org.protocol-lab.components.implementation.webtransport-go", "packageRoot": "implementations/webtransport-go", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-WebtransportGoPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/webtransport-go"], "buildRecipe": ["scripts/package/Build-WebtransportGoPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "webtransport-performance", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "masque-connect-udp-performance",
+      "packageId": "org.protocol-lab.components.scenario.masque-connect-udp-performance", "packageRoot": "scenarios/masque-connect-udp-performance", "kind": "scenario-pack", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-MasqueConnectUdpScenarioPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["scenarios/masque-connect-udp-performance"], "buildRecipe": ["scripts/package/Build-MasqueConnectUdpScenarioPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "powershell", "version": "7" }] },
+      "dependsOn": [], "reverseDependencies": ["go-masque-connect-udp-executor", "masque-go-connect-udp", "envoy-connect-udp"], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "go-masque-connect-udp-executor",
+      "packageId": "org.protocol-lab.components.executor.go-masque-connect-udp-executor", "packageRoot": "executors/go-masque-connect-udp-executor", "kind": "test-executor", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-GoMasqueConnectUdpExecutorPackage.ps1", "arguments": ["linux-x64"] },
+      "inputs": { "payload": ["executors/go-masque-connect-udp-executor"], "buildRecipe": ["scripts/package/Build-GoMasqueConnectUdpExecutorPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "go", "version": "1.26.x" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "masque-connect-udp-performance", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "masque-go-connect-udp",
+      "packageId": "org.protocol-lab.components.implementation.masque-go-connect-udp", "packageRoot": "implementations/masque-go-connect-udp", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-MasqueGoConnectUdpPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/masque-go-connect-udp"], "buildRecipe": ["scripts/package/Build-MasqueGoConnectUdpPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "masque-connect-udp-performance", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "raw-quic-transport",
+      "packageId": "org.protocol-lab.components.scenario.raw-quic-transport", "packageRoot": "scenarios/raw-quic-transport", "kind": "scenario-pack", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-RawQuicScenarioPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["scenarios/raw-quic-transport"], "buildRecipe": ["scripts/package/Build-RawQuicScenarioPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "powershell", "version": "7" }] },
+      "dependsOn": [], "reverseDependencies": ["quic-go-raw-load", "aioquic-raw", "picoquic-raw", "quic-go-raw", "quiche-raw", "quinn-raw", "s2n-quic-raw"], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "quic-go-raw-load",
+      "packageId": "org.protocol-lab.components.executor.quic-go-raw-load", "packageRoot": "executors/quic-go-raw-load", "kind": "test-executor", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-QuicGoRawLoadPackage.ps1", "arguments": ["linux-x64"] },
+      "inputs": { "payload": ["executors/quic-go-raw-load"], "buildRecipe": ["scripts/package/Build-QuicGoRawLoadPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "go", "version": "1.26.x" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "raw-quic-transport", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "aioquic-raw",
+      "packageId": "org.protocol-lab.components.implementation.aioquic-raw", "packageRoot": "implementations/aioquic-raw", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-AioquicRawPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/aioquic-raw"], "buildRecipe": ["scripts/package/Build-AioquicRawPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": ["implementations/aioquic-http3/certs/leaf.pem", "implementations/aioquic-http3/certs/leaf-key.pem", "implementations/aioquic-http3/third-party/aioquic-LICENSE.txt"], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "raw-quic-transport", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "picoquic-raw",
+      "packageId": "org.protocol-lab.components.implementation.picoquic-raw", "packageRoot": "implementations/picoquic-raw", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-PicoquicRawPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/picoquic-raw"], "buildRecipe": ["scripts/package/Build-PicoquicRawPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "raw-quic-transport", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "quic-go-raw",
+      "packageId": "org.protocol-lab.components.implementation.quic-go-raw", "packageRoot": "implementations/quic-go-raw", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-QuicGoRawPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/quic-go-raw"], "buildRecipe": ["scripts/package/Build-QuicGoRawPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "go", "version": "1.26.x" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "raw-quic-transport", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "quiche-raw",
+      "packageId": "org.protocol-lab.components.implementation.quiche-raw", "packageRoot": "implementations/quiche-raw", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-QuicheRawPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/quiche-raw"], "buildRecipe": ["scripts/package/Build-QuicheRawPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": ["implementations/aioquic-http3/certs/leaf.pem", "implementations/aioquic-http3/certs/leaf-key.pem"], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "raw-quic-transport", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "quinn-raw",
+      "packageId": "org.protocol-lab.components.implementation.quinn-raw", "packageRoot": "implementations/quinn-raw", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-QuinnRawPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/quinn-raw"], "buildRecipe": ["scripts/package/Build-QuinnRawPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "raw-quic-transport", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "s2n-quic-raw",
+      "packageId": "org.protocol-lab.components.implementation.s2n-quic-raw", "packageRoot": "implementations/s2n-quic-raw", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-S2nQuicRawPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/s2n-quic-raw"], "buildRecipe": ["scripts/package/Build-S2nQuicRawPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "raw-quic-transport", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "aioquic-rfc9220-websocket-scenarios",
+      "packageId": "org.protocol-lab.components.scenario.http3-websocket-performance", "packageRoot": "scenarios/aioquic-rfc9220-websocket", "kind": "scenario-pack", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-AioquicRfc9220WebSocketScenarioPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["scenarios/aioquic-rfc9220-websocket"], "buildRecipe": ["scripts/package/Build-AioquicRfc9220WebSocketScenarioPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "powershell", "version": "7" }, { "id": "bash", "version": "declared-runtime" }] },
+      "dependsOn": [], "reverseDependencies": ["aioquic-rfc9220-websocket-executor", "aioquic-http3", "nghttpx-rfc9220-gateway"], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "aioquic-rfc9220-websocket-executor",
+      "packageId": "org.protocol-lab.components.executor.aioquic-rfc9220-websocket", "packageRoot": "executors/aioquic-rfc9220-websocket", "kind": "test-executor", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-AioquicRfc9220WebSocketPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["executors/aioquic-rfc9220-websocket"], "buildRecipe": ["scripts/package/Build-AioquicRfc9220WebSocketPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "aioquic-rfc9220-websocket-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "nghttpx-rfc9220-gateway",
+      "packageId": "org.protocol-lab.components.implementation.nghttpx-rfc9220-gateway", "packageRoot": "implementations/nghttpx-rfc9220-gateway", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-NghttpxRfc9220GatewayPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/nghttpx-rfc9220-gateway"], "buildRecipe": ["scripts/package/Build-NghttpxRfc9220GatewayPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "aioquic-rfc9220-websocket-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "http1-websocket-cleartext-scenarios",
+      "packageId": "org.protocol-lab.components.scenario.http1-websocket-cleartext-performance", "packageRoot": "scenarios/http1-websocket-cleartext-performance", "kind": "scenario-pack", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-Http1WebSocketCleartextScenarioPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["scenarios/http1-websocket-cleartext-performance"], "buildRecipe": ["scripts/package/Build-Http1WebSocketCleartextScenarioPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "powershell", "version": "7" }] },
+      "dependsOn": [], "reverseDependencies": ["go-http1-websocket-executor", "go-http1-websocket", "node-ws-websocket", "jetty-websocket", "uwebsockets-websocket", "websocat-http1-websocket"], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "go-http1-websocket-executor",
+      "packageId": "org.protocol-lab.components.executor.go-http1-websocket-executor", "packageRoot": "executors/go-http1-websocket-executor", "kind": "test-executor", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-GoHttp1WebSocketExecutorPackage.ps1", "arguments": ["win-x64"] },
+      "inputs": { "payload": ["executors/go-http1-websocket-executor"], "buildRecipe": ["scripts/package/Build-GoHttp1WebSocketExecutorPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "go", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "http1-websocket-cleartext-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "go-http1-websocket",
+      "packageId": "org.protocol-lab.components.implementation.go-http1-websocket", "packageRoot": "implementations/go-http1-websocket", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-GoHttp1WebSocketImplementationPackage.ps1", "arguments": ["win-x64"] },
+      "inputs": { "payload": ["implementations/go-http1-websocket"], "buildRecipe": ["scripts/package/Build-GoHttp1WebSocketImplementationPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "go", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "http1-websocket-cleartext-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "node-ws-websocket",
+      "packageId": "org.protocol-lab.components.implementation.node-ws-websocket", "packageRoot": "implementations/node-ws-websocket", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-NodeWsWebSocketPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/node-ws-websocket"], "buildRecipe": ["scripts/package/Build-NodeWsWebSocketPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "http1-websocket-cleartext-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "jetty-websocket",
+      "packageId": "org.protocol-lab.components.implementation.jetty-websocket", "packageRoot": "implementations/jetty-websocket", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-JettyWebSocketPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/jetty-websocket"], "buildRecipe": ["scripts/package/Build-JettyWebSocketPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "http1-websocket-cleartext-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "uwebsockets-websocket",
+      "packageId": "org.protocol-lab.components.implementation.uwebsockets-websocket", "packageRoot": "implementations/uwebsockets-websocket", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-UWebSocketsWebSocketPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/uwebsockets-websocket"], "buildRecipe": ["scripts/package/Build-UWebSocketsWebSocketPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "http1-websocket-cleartext-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "websocat-http1-websocket",
+      "packageId": "org.protocol-lab.components.implementation.websocat-http1-websocket", "packageRoot": "implementations/websocat-http1-websocket", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-WebsocatHttp1WebSocketPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/websocat-http1-websocket"], "buildRecipe": ["scripts/package/Build-WebsocatHttp1WebSocketPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "http1-websocket-cleartext-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "http2-websocket-scenarios",
+      "packageId": "org.protocol-lab.components.scenario.http2-websocket-performance", "packageRoot": "scenarios/http2-websocket-performance", "kind": "scenario-pack", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-Http2WebSocketScenarioPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["scenarios/http2-websocket-performance"], "buildRecipe": ["scripts/package/Build-Http2WebSocketScenarioPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "powershell", "version": "7" }] },
+      "dependsOn": [], "reverseDependencies": ["go-http2-websocket-executor", "kestrel-http2-websocket", "jetty-http2-websocket"], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "go-http2-websocket-executor",
+      "packageId": "org.protocol-lab.components.executor.go-http2-websocket-executor", "packageRoot": "executors/go-http2-websocket-executor", "kind": "test-executor", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-GoHttp2WebSocketExecutorPackage.ps1", "arguments": ["win-x64"] },
+      "inputs": { "payload": ["executors/go-http2-websocket-executor"], "buildRecipe": ["scripts/package/Build-GoHttp2WebSocketExecutorPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "go", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "http2-websocket-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "kestrel-http2-websocket",
+      "packageId": "org.protocol-lab.components.implementation.kestrel-http2-websocket", "packageRoot": "implementations/kestrel-http2-websocket", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-KestrelHttp2WebSocketPackage.ps1", "arguments": ["win-x64"] },
+      "inputs": { "payload": ["implementations/kestrel-http2-websocket"], "buildRecipe": ["scripts/package/Build-KestrelHttp2WebSocketPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "dotnet", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "http2-websocket-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "jetty-http2-websocket",
+      "packageId": "org.protocol-lab.components.implementation.jetty-http2-websocket", "packageRoot": "implementations/jetty-http2-websocket", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-JettyHttp2WebSocketPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/jetty-http2-websocket"], "buildRecipe": ["scripts/package/Build-JettyHttp2WebSocketPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "http2-websocket-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "go-nethttp-http1",
+      "packageId": "org.protocol-lab.components.implementation.go-nethttp-http1", "packageRoot": "implementations/go-nethttp-http1", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-GoNetHttpHttp1Package.ps1", "arguments": ["linux-x64"] },
+      "inputs": { "payload": ["implementations/go-nethttp-http1"], "buildRecipe": ["scripts/package/Build-GoNetHttpHttp1Package.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "go", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "http1-performance-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "node-http1",
+      "packageId": "org.protocol-lab.components.implementation.node-http1", "packageRoot": "implementations/node-http1", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-NodeHttp1Package.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/node-http1"], "buildRecipe": ["scripts/package/Build-NodeHttp1Package.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "node", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "http1-performance-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "http1-websocket-tls-scenarios", "packageId": "org.protocol-lab.components.scenario.http1-websocket-tls-performance", "packageRoot": "scenarios/http1-websocket-tls-performance", "kind": "scenario-pack", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-Http1WebSocketTlsScenarioPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["scenarios/http1-websocket-tls-performance"], "buildRecipe": ["scripts/package/Build-Http1WebSocketTlsScenarioPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "powershell", "version": "7" }] },
+      "dependsOn": [], "reverseDependencies": ["go-http1-websocket-tls-executor", "go-http1-websocket-tls"], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "go-http1-websocket-tls-executor", "packageId": "org.protocol-lab.components.executor.go-http1-websocket-tls-executor", "packageRoot": "executors/go-http1-websocket-tls-executor", "kind": "test-executor", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-GoHttp1WebSocketTlsExecutorPackage.ps1", "arguments": ["win-x64"] },
+      "inputs": { "payload": ["executors/go-http1-websocket-tls-executor"], "buildRecipe": ["scripts/package/Build-GoHttp1WebSocketTlsExecutorPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "go", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "http1-websocket-tls-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "go-http1-websocket-tls", "packageId": "org.protocol-lab.components.implementation.go-http1-websocket-tls", "packageRoot": "implementations/go-http1-websocket-tls", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-GoHttp1WebSocketTlsImplementationPackage.ps1", "arguments": ["win-x64"] },
+      "inputs": { "payload": ["implementations/go-http1-websocket-tls"], "buildRecipe": ["scripts/package/Build-GoHttp1WebSocketTlsImplementationPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "go", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "http1-websocket-tls-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "tls-handshake-scenarios", "packageId": "org.protocol-lab.components.scenario.tls13-handshake-performance", "packageRoot": "scenarios/tls13-handshake-performance", "kind": "scenario-pack", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-Tls13HandshakePerformanceScenarioPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["scenarios/tls13-handshake-performance"], "buildRecipe": ["scripts/package/Build-Tls13HandshakePerformanceScenarioPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "powershell", "version": "7" }] },
+      "dependsOn": [], "reverseDependencies": ["go-tls12-executor", "go-tls12", "go-tls13-executor", "go-tls13", "dotnet-sslstream-tls13", "rustls-tls13", "s2n-tls13", "wolfssl-tls13", "gnutls-serv", "openssl-s-server", "go-utls-tls13-chacha20-executor", "go-tls13-chacha20", "go-tls13-mtls-executor", "go-tls13-mtls", "rustls-tls13-early-data-executor", "rustls-tls13-early-data", "openssl-tls13-key-update-executor", "openssl-tls13-key-update"], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "go-tls12-executor", "packageId": "org.protocol-lab.components.executor.go-tls12-executor", "packageRoot": "executors/go-tls12-executor", "kind": "test-executor", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-GoTls12ExecutorPackage.ps1", "arguments": ["win-x64"] },
+      "inputs": { "payload": ["executors/go-tls12-executor"], "buildRecipe": ["scripts/package/Build-GoTls12ExecutorPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "go", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "tls-handshake-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "go-tls12", "packageId": "org.protocol-lab.components.implementation.go-tls12", "packageRoot": "implementations/go-tls12", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-GoTls12ImplementationPackage.ps1", "arguments": ["win-x64"] },
+      "inputs": { "payload": ["implementations/go-tls12"], "buildRecipe": ["scripts/package/Build-GoTls12ImplementationPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "go", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "tls-handshake-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "kestrel-http2",
+      "packageId": "org.protocol-lab.components.implementation.kestrel-http2",
+      "packageRoot": "implementations/kestrel-http2",
+      "kind": "implementation",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-KestrelHttp2Package.ps1",
+        "arguments": []
+      },
+      "inputs": {
+        "payload": ["implementations/kestrel-http2"],
+        "buildRecipe": ["scripts/package/Build-KestrelHttp2Package.ps1"],
+        "shared": ["shared.package-builder"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "dotnet-sdk", "version": "10.0.x" },
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [
+        { "componentId": "http2-performance-scenarios", "kind": "compatibility" }
+      ],
+      "reverseDependencies": [],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "caddy-http2",
+      "packageId": "org.protocol-lab.components.implementation.caddy-http2",
+      "packageRoot": "implementations/caddy-http2",
+      "kind": "implementation",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-CaddyHttp2Package.ps1",
+        "arguments": []
+      },
+      "inputs": {
+        "payload": ["implementations/caddy-http2"],
+        "buildRecipe": ["scripts/package/Build-CaddyHttp2Package.ps1"],
+        "shared": ["shared.package-builder"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "docker", "version": "declared-runtime" },
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [
+        { "componentId": "http2-performance-scenarios", "kind": "compatibility" }
+      ],
+      "reverseDependencies": [],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "nginx-http2",
+      "packageId": "org.protocol-lab.components.implementation.nginx-http2",
+      "packageRoot": "implementations/nginx-http2",
+      "kind": "implementation",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-NginxHttp2Package.ps1",
+        "arguments": []
+      },
+      "inputs": {
+        "payload": ["implementations/nginx-http2"],
+        "buildRecipe": ["scripts/package/Build-NginxHttp2Package.ps1"],
+        "shared": ["shared.package-builder"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "docker", "version": "declared-runtime" },
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [
+        { "componentId": "http2-performance-scenarios", "kind": "compatibility" }
+      ],
+      "reverseDependencies": [],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "apache-http2",
+      "packageId": "org.protocol-lab.components.implementation.apache-http2",
+      "packageRoot": "implementations/apache-http2",
+      "kind": "implementation",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-ApacheHttp2Package.ps1",
+        "arguments": []
+      },
+      "inputs": {
+        "payload": ["implementations/apache-http2"],
+        "buildRecipe": ["scripts/package/Build-ApacheHttp2Package.ps1"],
+        "shared": ["shared.package-builder"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "docker", "version": "declared-runtime" },
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [
+        { "componentId": "http2-performance-scenarios", "kind": "compatibility" }
+      ],
+      "reverseDependencies": [],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "kestrel-http3",
+      "packageId": "org.protocol-lab.components.implementation.kestrel-http3",
+      "packageRoot": "implementations/kestrel-http3",
+      "kind": "implementation",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-KestrelHttp3Package.ps1",
+        "arguments": []
+      },
+      "inputs": {
+        "payload": ["implementations/kestrel-http3"],
+        "buildRecipe": ["scripts/package/Build-KestrelHttp3Package.ps1"],
+        "shared": ["shared.package-builder"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "dotnet-sdk", "version": "10.0.x" },
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [{ "componentId": "h3spec-http3-qpack-scenarios", "kind": "compatibility" }],
+      "reverseDependencies": [],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "caddy-http3",
+      "packageId": "org.protocol-lab.components.implementation.caddy-http3",
+      "packageRoot": "implementations/caddy-http3",
+      "kind": "implementation",
+      "migrationState": "modeled",
+      "build": {
+        "script": "scripts/package/Build-CaddyHttp3Package.ps1",
+        "arguments": []
+      },
+      "inputs": {
+        "payload": ["implementations/caddy-http3"],
+        "buildRecipe": ["scripts/package/Build-CaddyHttp3Package.ps1"],
+        "shared": ["shared.package-builder"],
+        "fixtures": [],
+        "templates": [],
+        "contracts": [
+          { "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }
+        ],
+        "toolchains": [
+          { "id": "docker", "version": "declared-runtime" },
+          { "id": "powershell", "version": "7" }
+        ]
+      },
+      "dependsOn": [{ "componentId": "h3spec-http3-qpack-scenarios", "kind": "compatibility" }],
+      "reverseDependencies": [],
+      "owners": ["@SamuelMcAravey"],
+      "smoke": null
+    },
+    {
+      "id": "go-tls13-executor", "packageId": "org.protocol-lab.components.executor.go-tls13-executor", "packageRoot": "executors/go-tls13-executor", "kind": "test-executor", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-GoTls13ExecutorPackage.ps1", "arguments": ["win-x64"] },
+      "inputs": { "payload": ["executors/go-tls13-executor"], "buildRecipe": ["scripts/package/Build-GoTls13ExecutorPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "go", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "tls-handshake-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "go-tls13", "packageId": "org.protocol-lab.components.implementation.go-tls13", "packageRoot": "implementations/go-tls13", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-GoTls13ImplementationPackage.ps1", "arguments": ["win-x64"] },
+      "inputs": { "payload": ["implementations/go-tls13"], "buildRecipe": ["scripts/package/Build-GoTls13ImplementationPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "go", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "tls-handshake-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "dotnet-sslstream-tls13", "packageId": "org.protocol-lab.components.implementation.dotnet-sslstream-tls13", "packageRoot": "implementations/dotnet-sslstream-tls13", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-DotNetSslStreamTls13Package.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/dotnet-sslstream-tls13"], "buildRecipe": ["scripts/package/Build-DotNetSslStreamTls13Package.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "dotnet-sdk", "version": "10.0.x" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "tls-handshake-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "rustls-tls13", "packageId": "org.protocol-lab.components.implementation.rustls-tls13", "packageRoot": "implementations/rustls-tls13", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-RustlsTls13ImplementationPackage.ps1", "arguments": ["win-x64"] },
+      "inputs": { "payload": ["implementations/rustls-tls13"], "buildRecipe": ["scripts/package/Build-RustlsTls13ImplementationPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "rust", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "tls-handshake-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "s2n-tls13", "packageId": "org.protocol-lab.components.implementation.s2n-tls13", "packageRoot": "implementations/s2n-tls13", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-S2nTls13Package.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/s2n-tls13"], "buildRecipe": ["scripts/package/Build-S2nTls13Package.ps1"], "shared": ["shared.package-builder"], "fixtures": ["implementations/go-tls13/certs/leaf.pem"], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "tls-handshake-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "wolfssl-tls13", "packageId": "org.protocol-lab.components.implementation.wolfssl-tls13", "packageRoot": "implementations/wolfssl-tls13", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-WolfsslTls13Package.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/wolfssl-tls13"], "buildRecipe": ["scripts/package/Build-WolfsslTls13Package.ps1"], "shared": ["shared.package-builder"], "fixtures": ["implementations/go-tls13/certs/leaf.pem"], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "tls-handshake-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "gnutls-serv", "packageId": "org.protocol-lab.components.implementation.gnutls-serv", "packageRoot": "implementations/gnutls-serv", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-GnuTlsServPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/gnutls-serv"], "buildRecipe": ["scripts/package/Build-GnuTlsServPackage.ps1", "scripts/package/Test-TlsEndpointToolPackages.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "tls-handshake-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "openssl-s-server", "packageId": "org.protocol-lab.components.implementation.openssl-s-server", "packageRoot": "implementations/openssl-s-server", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-OpenSslSServerPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/openssl-s-server"], "buildRecipe": ["scripts/package/Build-OpenSslSServerPackage.ps1", "scripts/package/Test-TlsEndpointToolPackages.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "tls-handshake-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "go-utls-tls13-chacha20-executor", "packageId": "org.protocol-lab.components.executor.go-utls-tls13-chacha20-executor", "packageRoot": "executors/go-utls-tls13-chacha20-executor", "kind": "test-executor", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-GoUtlsTls13Chacha20ExecutorPackage.ps1", "arguments": ["win-x64"] },
+      "inputs": { "payload": ["executors/go-utls-tls13-chacha20-executor"], "buildRecipe": ["scripts/package/Build-GoUtlsTls13Chacha20ExecutorPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "go", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "tls-handshake-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "go-tls13-chacha20", "packageId": "org.protocol-lab.components.implementation.go-tls13-chacha20", "packageRoot": "implementations/go-tls13-chacha20", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-GoTls13Chacha20ImplementationPackage.ps1", "arguments": ["win-x64"] },
+      "inputs": { "payload": ["implementations/go-tls13-chacha20"], "buildRecipe": ["scripts/package/Build-GoTls13Chacha20ImplementationPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "go", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "tls-handshake-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "go-tls13-mtls-executor", "packageId": "org.protocol-lab.components.executor.go-tls13-mtls-executor", "packageRoot": "executors/go-tls13-mtls-executor", "kind": "test-executor", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-GoTls13MtlsExecutorPackage.ps1", "arguments": ["win-x64"] },
+      "inputs": { "payload": ["executors/go-tls13-mtls-executor"], "buildRecipe": ["scripts/package/Build-GoTls13MtlsExecutorPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "go", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "tls-handshake-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "go-tls13-mtls", "packageId": "org.protocol-lab.components.implementation.go-tls13-mtls", "packageRoot": "implementations/go-tls13-mtls", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-GoTls13MtlsImplementationPackage.ps1", "arguments": ["win-x64"] },
+      "inputs": { "payload": ["implementations/go-tls13-mtls"], "buildRecipe": ["scripts/package/Build-GoTls13MtlsImplementationPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "go", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "tls-handshake-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "rustls-tls13-early-data-executor", "packageId": "org.protocol-lab.components.executor.rustls-tls13-early-data-executor", "packageRoot": "executors/rustls-tls13-early-data-executor", "kind": "test-executor", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-RustlsTls13EarlyDataExecutorPackage.ps1", "arguments": ["win-x64"] },
+      "inputs": { "payload": ["executors/rustls-tls13-early-data-executor"], "buildRecipe": ["scripts/package/Build-RustlsTls13EarlyDataExecutorPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "rust", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "tls-handshake-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "rustls-tls13-early-data", "packageId": "org.protocol-lab.components.implementation.rustls-tls13-early-data", "packageRoot": "implementations/rustls-tls13-early-data", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-RustlsTls13EarlyDataImplementationPackage.ps1", "arguments": ["win-x64"] },
+      "inputs": { "payload": ["implementations/rustls-tls13-early-data"], "buildRecipe": ["scripts/package/Build-RustlsTls13EarlyDataImplementationPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "rust", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "tls-handshake-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "openssl-tls13-key-update-executor", "packageId": "org.protocol-lab.components.executor.openssl-tls13-key-update-executor", "packageRoot": "executors/openssl-tls13-key-update-executor", "kind": "test-executor", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-OpenSslTls13KeyUpdateExecutorPackage.ps1", "arguments": ["win-x64"] },
+      "inputs": { "payload": ["executors/openssl-tls13-key-update-executor"], "buildRecipe": ["scripts/package/Build-OpenSslTls13KeyUpdateExecutorPackage.ps1", "scripts/package/Invoke-OpenSslTls13KeyUpdateBuild.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }, { "id": "protocol-execution-result-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "openssl", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "tls-handshake-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "openssl-tls13-key-update", "packageId": "org.protocol-lab.components.implementation.openssl-tls13-key-update", "packageRoot": "implementations/openssl-tls13-key-update", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-OpenSslTls13KeyUpdateImplementationPackage.ps1", "arguments": ["win-x64"] },
+      "inputs": { "payload": ["implementations/openssl-tls13-key-update"], "buildRecipe": ["scripts/package/Build-OpenSslTls13KeyUpdateImplementationPackage.ps1", "scripts/package/Invoke-OpenSslTls13KeyUpdateBuild.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }, { "id": "protocol-execution-result-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "openssl", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "tls-handshake-scenarios", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "envoy-connect-udp", "packageId": "org.protocol-lab.components.implementation.envoy-connect-udp", "packageRoot": "implementations/envoy-connect-udp", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-EnvoyConnectUdpPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/envoy-connect-udp"], "buildRecipe": ["scripts/package/Build-EnvoyConnectUdpPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [{ "componentId": "masque-connect-udp-performance", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "go-nethttp-http2", "packageId": "org.protocol-lab.components.implementation.go-nethttp-http2", "packageRoot": "implementations/go-nethttp-http2", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-GoNetHttpHttp2Package.ps1", "arguments": ["win-x64", "linux-x64"] },
+      "inputs": { "payload": ["implementations/go-nethttp-http2"], "buildRecipe": ["scripts/package/Build-GoNetHttpHttp2Package.ps1", "scripts/package/Build-GoNetHttpOriginPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "go", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "haproxy-http-gateway", "packageId": "org.protocol-lab.components.implementation.haproxy-http-gateway", "packageRoot": "implementations/haproxy-http-gateway", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-HaproxyHttpGatewayPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/haproxy-http-gateway"], "buildRecipe": ["scripts/package/Build-HaproxyHttpGatewayPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "bash", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "jetty-http-origin", "packageId": "org.protocol-lab.components.implementation.jetty-http-origin", "packageRoot": "implementations/jetty-http-origin", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-JettyHttpOriginPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/jetty-http-origin"], "buildRecipe": ["scripts/package/Build-JettyHttpOriginPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "bash", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "node-http2", "packageId": "org.protocol-lab.components.implementation.node-http2", "packageRoot": "implementations/node-http2", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-NodeHttp2Package.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/node-http2"], "buildRecipe": ["scripts/package/Build-NodeHttp2Package.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "node", "version": "declared-runtime" }, { "id": "docker", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    },
+    {
+      "id": "rust-hyper-origin", "packageId": "org.protocol-lab.components.implementation.rust-hyper-origin", "packageRoot": "implementations/rust-hyper-origin", "kind": "implementation", "migrationState": "modeled",
+      "build": { "script": "scripts/package/Build-RustHyperOriginPackage.ps1", "arguments": [] },
+      "inputs": { "payload": ["implementations/rust-hyper-origin"], "buildRecipe": ["scripts/package/Build-RustHyperOriginPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "docker", "version": "declared-runtime" }, { "id": "bash", "version": "declared-runtime" }, { "id": "powershell", "version": "7" }] },
+      "dependsOn": [], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
+    }
+  ],
+  "externalComponentContract": {
+    "supported": true,
+    "requiredFields": [
+      "packageId",
+      "packageRoot",
+      "source.repository",
+      "source.commitSha",
+      "build.recipeDigest",
+      "componentClosureDigest"
+    ],
+    "admission": "same-package-contract-and-immutable-registry-preflight"
+  }
+}

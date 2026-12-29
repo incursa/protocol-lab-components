@@ -12,7 +12,9 @@ Pinned upstream and build inputs:
 - picotls commit `bfa67875982afc4c24f21e146cef4747fa189c2f`
 - Debian 12 build image at
   `debian:bookworm-slim@sha256:7b140f374b289a7c2befc338f42ebe6441b7ea838a042bbd5acbfca6ec875818`
-- apt package versions pinned in `source/Dockerfile`
+- Debian package repository snapshot `20260901T000000Z`
+- apt package versions pinned in `source/Dockerfile`, including the matching
+  `libssl-dev` and `libssl3` pair
 
 Supported scenarios:
 

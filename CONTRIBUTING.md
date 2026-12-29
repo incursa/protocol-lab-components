@@ -60,11 +60,15 @@ Run the focused package validation before review:
 
 ```powershell
 pwsh ./scripts/package/Validate-ProtocolLabComponentManifests.ps1
+pwsh ./scripts/package/Test-ProtocolLabComponentReleaseGraph.ps1
+pwsh ./scripts/package/Test-ProtocolLabComponentDocumentation.ps1
 ```
 
 When changing package builders, also run the affected wrapper under
 `scripts/package/` and confirm the generated `.plabpkg` remains under
-`artifacts/packages/`.
+`artifacts/packages/`. Run the full-catalog builder for changes to shared
+packaging or release behavior; it requires a running Docker Engine and the
+toolchains listed in [scripts/package/README.md](scripts/package/README.md).
 
 ## Style
 
@@ -72,3 +76,4 @@ When changing package builders, also run the affected wrapper under
 - Keep package README files concrete about what the component provides and what
   it does not provide.
 - Prefer shared package helpers over one-off component release behavior.
+- Keep durable guidance free of branch, deployment, point-in-time validation, test-count, package-count, exact-latest-version, temporary-blocker, and unfinished-work status. Put active delivery tracking in issues or pull requests; reserve exact versions and hashes in Markdown for clearly labeled immutable evidence records.

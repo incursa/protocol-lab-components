@@ -14,6 +14,14 @@ Component-specific build steps may live beside the component, but shared packagi
 
 ## Package Builders
 
+For a first package build that does not require Docker, follow the
+[five-minute source verification](../../docs/third-party-package-consumption.md#five-minute-source-verification).
+
+The full catalog requires PowerShell 7, Git, Docker Engine, .NET 10, Go,
+Node.js, and Rust (`cargo` and `rustc`). Docker must be running, not merely
+installed. Individual component builders can require fewer tools; consult the
+component's `protocol-lab.internal.json`, toolchain metadata, and README.
+
 Use the full package build orchestrator for CI artifacts and release handoff:
 
 ```powershell
@@ -36,12 +44,16 @@ Package production fails unless every package has exactly one valid,
 parity-eligible clean-source build attestation. The package index and validation
 summary record each attestation artifact, its SHA-256, and source commit.
 
-The package-production workflow builds and tests the Rustls `win-x64` package
+The package-production workflow builds and tests the `rustls-tls13` `win-x64` package
 on Windows, transfers that package and attestation to the Ubuntu aggregation
-job, and builds the Rustls `linux-x64` package natively on Linux. The aggregator
+job, and builds and tests `linux-x64` natively on Linux. The aggregator
 uses `-ImportedPackageBuildKey` to verify the transferred artifact belongs to
 the same commit, rebase its local attestation paths, and include it in the same
 index, checksum manifest, and validation summary as every other package.
+
+The Rustls full-handshake wrapper requires a matching host by default. A full
+catalog build without imports passes `-AllowCrossCompile` so a single host can
+produce both binaries. Cargo tests still run on the host toolchain.
 
 Use the component-specific wrappers when iterating on one package:
 
