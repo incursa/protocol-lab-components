@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [string]$RepositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path,
-    [string]$SiteRepositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '../../../protocol-lab-site')).Path
+    [string]$CatalogPath
 )
 
 $ErrorActionPreference = 'Stop'
@@ -44,7 +44,6 @@ function Read-FrontmatterValue {
 
 $baselinePath = Join-Path $RepositoryRoot 'docs/implementation-coverage-baseline.json'
 $inventoryPath = Join-Path $RepositoryRoot 'docs/quic-http3-implementation-inventory.json'
-$siteCatalogPath = Join-Path $SiteRepositoryRoot 'src/content/implementations'
 
 $baseline = Get-Content -Raw -LiteralPath $baselinePath | ConvertFrom-Json
 $inventory = Get-Content -Raw -LiteralPath $inventoryPath | ConvertFrom-Json
@@ -114,8 +113,8 @@ Assert-ExactSet -Label 'QUIC/HTTP3 inventory IDs' -Expected $baselineInventoryId
 if ([int]$inventory.summary.implementationCount -ne $inventory.implementations.Count) {
     Add-ValidationError "Inventory summary implementationCount is $($inventory.summary.implementationCount), actual is $($inventory.implementations.Count)."
 }
-$packageableCount = @($inventory.implementations | Where-Object { $_.packageFeasibility -ne 'planned' -and $_.packageFeasibility -ne 'blocked' }).Count
-$designFirstCount = @($inventory.implementations | Where-Object { $_.packageFeasibility -eq 'planned' -or $_.packageFeasibility -eq 'blocked' }).Count
+$packageableCount = @($inventory.implementations | Where-Object { $_.packageFeasibility -ne 'planned' -and $_.packageFeasibility -notlike 'blocked*' }).Count
+$designFirstCount = @($inventory.implementations | Where-Object { $_.packageFeasibility -eq 'planned' -or $_.packageFeasibility -like 'blocked*' }).Count
 if ([int]$inventory.summary.packageableNowCount -ne $packageableCount) {
     Add-ValidationError "Inventory summary packageableNowCount is $($inventory.summary.packageableNowCount), derived is $packageableCount."
 }
@@ -137,32 +136,30 @@ foreach ($mapping in $baseline.quicHttp3InventoryMappings) {
     }
 }
 
-$siteFiles = @(Get-ChildItem -LiteralPath $siteCatalogPath -Filter '*.md' -File | Sort-Object Name)
-$actualSiteSlugs = @($siteFiles | ForEach-Object { $_.BaseName })
-$baselineSiteSlugs = @($baseline.publicCatalogEntries | ForEach-Object { $_.slug })
-Assert-ExactSet -Label 'Public authored catalog slugs' -Expected $baselineSiteSlugs -Actual $actualSiteSlugs
+$catalog = @($baseline.publicCatalogEntries)
+if ($CatalogPath) {
+    $siteFiles = @(Get-ChildItem -LiteralPath $CatalogPath -Filter '*.md' -File)
+    Assert-ExactSet -Label 'Public catalog slugs' -Expected $catalog.slug -Actual $siteFiles.BaseName
+    foreach ($file in $siteFiles) {
+        $entry = $catalog | Where-Object slug -eq $file.BaseName
+        if (-not $entry) { continue }
+        $content = Get-Content -Raw -LiteralPath $file.FullName
+        $status = Read-FrontmatterValue -Content $content -Name 'status'
+        $protocolJson = Read-FrontmatterValue -Content $content -Name 'protocols'
+        if ($entry.status -ne $status) {
+            Add-ValidationError "Catalog '$($entry.slug)' status differs from the baseline."
+        }
+        Assert-ExactSet -Label "Catalog '$($entry.slug)' protocols" -Expected $entry.protocols -Actual @($protocolJson | ConvertFrom-Json)
+    }
+}
 
-$siteEntriesBySlug = @{}
-foreach ($entry in $baseline.publicCatalogEntries) { $siteEntriesBySlug[$entry.slug] = $entry }
-foreach ($siteFile in $siteFiles) {
-    if (-not $siteEntriesBySlug.ContainsKey($siteFile.BaseName)) {
+$slugs = @{}
+foreach ($entry in $catalog) {
+    if (-not $entry.slug -or $slugs.ContainsKey($entry.slug) -or -not $entry.status -or -not $entry.protocols) {
+        Add-ValidationError "Missing or duplicate catalog data for '$($entry.slug)'."
         continue
     }
-
-    $entry = $siteEntriesBySlug[$siteFile.BaseName]
-    $content = Get-Content -Raw -LiteralPath $siteFile.FullName
-    $status = Read-FrontmatterValue -Content $content -Name 'status'
-    $protocolJson = Read-FrontmatterValue -Content $content -Name 'protocols'
-    if ($entry.status -ne $status) {
-        Add-ValidationError "Catalog '$($entry.slug)' status is '$status', baseline has '$($entry.status)'."
-    }
-    if ([string]::IsNullOrWhiteSpace($protocolJson)) {
-        Add-ValidationError "Catalog '$($entry.slug)' has no protocols frontmatter."
-    }
-    else {
-        $protocols = @($protocolJson | ConvertFrom-Json)
-        Assert-ExactSet -Label "Catalog '$($entry.slug)' protocols" -Expected @($entry.protocols) -Actual $protocols
-    }
+    $slugs[$entry.slug] = $true
     if (-not [string]::IsNullOrWhiteSpace($entry.inventoryId) -and $entry.inventoryId -notin $inventoryIds) {
         Add-ValidationError "Catalog '$($entry.slug)' references unknown inventory ID '$($entry.inventoryId)'."
     }

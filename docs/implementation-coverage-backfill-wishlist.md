@@ -180,7 +180,7 @@ DoH3/DoQ second-ecosystem, or decision-ready gates below.
 
 - [x] Keep `quic-go-raw` current across handshake/echo, 1 MiB stream
   throughput, multiplexing, and duplex workloads.
-- [x] Package and live-prove the Incursa `quic-dotnet` raw target through its
+- [x] Package and live-prove the Incursa QUIC raw target through its
   implementation-owned handoff without coupling the runner to Incursa code.
 - [x] Package and live-prove the existing MSQuic/.NET raw adapter with explicit
   platform capability metadata.
@@ -222,7 +222,7 @@ DoH3/DoQ second-ecosystem, or decision-ready gates below.
 
 | Implementation | Immutable package version | Proven rows | Completed controller job |
 | --- | --- | --- | --- |
-| Incursa `quic-dotnet` | `dev-20260716T032138Z-c4c53766-clean` | 1 MiB stream throughput, 100x64 KiB multiplexing, and duplex streams; five accepted repetitions each | `job-ceced0c711554077b48af4195996efd4` |
+| Incursa QUIC | `dev-20260716T032138Z-c4c53766-clean` | 1 MiB stream throughput, 100x64 KiB multiplexing, and duplex streams; five accepted repetitions each | `job-ceced0c711554077b48af4195996efd4` |
 | MSQuic/.NET | `dev-20260716T034228Z-8a408704-clean` | 1 MiB stream throughput, 100x64 KiB multiplexing, and duplex streams; five accepted repetitions each | `job-73d3893c6b70459386e6fbf2428478f0` |
 | quic-go | `0.1.16` | Cold handshake, 1 KiB echo, 1 MiB stream throughput, 100x64 KiB multiplexing, and 16-stream duplex; current-head rows have accepted cross-worker measurements | `job-dfac45aec77143ef89781b85d50b5419`, `job-618030b559764ac98686ea78cd458257`, `job-9d4c7d6fa1c74ceea41aea0f91a2b84f`, `job-95c2770be54245388ff236cf2d508379`, `job-1df61cda4267436f98dd9ac7612266c4` |
 | Quinn | `0.1.0` | Cold handshake, 1 KiB echo, 1 MiB stream throughput, 100x64 KiB multiplexing, and duplex streams; every row has one accepted cross-worker measurement | `job-d81806366b4e447dab866e5f9652cbef`, `job-5eabc52f893046b7afc23fc67ba138b7`, `job-2bb41e44065f4c048289f2cfa1f20ad9`, `job-53da1c1d431e454ea4908a1809cc94f3`, `job-5c85e53f5dfe493ca30196b2a1a0fec3` |
@@ -242,7 +242,7 @@ The current quic-go target and executor heads are immutable package
 (`8d18e7bd2aec...`) and
 `org.protocol-lab.components.executor.quic-go-raw-load@0.1.13`
 (`789de256d5b0...`). The cross-worker proof used
-`plab-worker-load-01 -> plab-worker-sut-01` and is published as
+`load generator -> target` and is published as
 [`raw-quic-peer-matrix-raw-quic-peer-handshake-cold-raw-quic-transport-v1-smoke-cell-1`](https://lab.incursa.com/reports/raw-quic-peer-matrix-raw-quic-peer-handshake-cold-raw-quic-transport-v1-smoke-cell-1).
 It retains one accepted measurement and the exact topology but remains
 diagnostic/unranked because both VMs share physical host `r920` and only one
@@ -268,7 +268,7 @@ The Quinn target is immutable package
 (`35ca2c4ba421...`) built from clean component commit `fd7e122`. It uses Quinn
 `0.11.11`, the exact `plab-raw-quic` ALPN, and the same pinned executor and
 scenario packages as the current quic-go proof. All five runs used the real
-isolated-pair path `plab-worker-load-01 -> plab-worker-sut-01`; handshake
+isolated-pair path `load generator -> target`; handshake
 retained 102 controller artifacts and the other four retained 94 each. Their
 publication attempts (`pub_db0cf757995244dc88e559b3c88d232c`,
 `pub_01b7083ba6474c4a927221445743c764`,
@@ -286,7 +286,7 @@ The s2n-quic target is immutable package
 (`a2276469e011...`) built from clean component commit `bd05c6e`. It uses
 s2n-quic `1.83.0` with its rustls provider, the exact `plab-raw-quic` ALPN,
 and the same pinned executor and scenario packages. All five runs used
-`plab-worker-load-01 -> plab-worker-sut-01`; handshake retained 102 controller
+`load generator -> target`; handshake retained 102 controller
 artifacts and the other four retained 94 each. Publication attempts
 `pub_f915de5d9bd741a283bfdcb66e195fec`,
 `pub_f69f978e99684ff0934cd7300c341267`,
@@ -306,8 +306,7 @@ The picoquic target is immutable package
 picoquic commit `13671ce7bdf58c278a29da2d49a32f76c21d6c6d` and picotls commit
 `bfa67875982afc4c24f21e146cef4747fa189c2f`, negotiates the exact
 `plab-raw-quic` ALPN, and preserves the same canonical stream wire behavior as
-the common raw cohort. All five jobs used `plab-worker-load-01 ->
-plab-worker-sut-01`; handshake retained 92 controller artifacts and the other
+the common raw cohort. All five jobs used `load generator -> target`; handshake retained 92 controller artifacts and the other
 four retained 83 each. Publication attempts
 (`pub_dc34593bcfa440d48330b883dafc358f`,
 `pub_04434134e2954c58a4a8e4e9ef9a2c96`,
@@ -325,8 +324,7 @@ The aioquic target is immutable package
 (`3533f1b7d81e...`) built from clean component commit `8bedf9b`. It bundles
 aioquic `1.3.0` into a Linux x64 executable, negotiates the exact
 `plab-raw-quic` ALPN, and implements only the canonical stream behaviors
-declared by the package. All five jobs used `plab-worker-load-01 ->
-plab-worker-sut-01`; handshake retained 102 controller artifacts and the other
+declared by the package. All five jobs used `load generator -> target`; handshake retained 102 controller artifacts and the other
 four retained 94 each. Publication attempts
 (`pub_9f0b51bbbf5e4c9ebc4f49f8b4366ce7`,
 `pub_32f9564795764925a6ff31124025e9f0`,
@@ -343,7 +341,7 @@ The quiche target is immutable package
 Cloudflare quiche `0.29.3`, negotiates the exact `plab-raw-quic` ALPN, and
 keeps the UDP event loop and canonical application stream behavior separate
 from the existing quiche HTTP/3 peer package. All five jobs used
-`plab-worker-load-01 -> plab-worker-sut-01`; handshake retained 102 controller
+`load generator -> target`; handshake retained 102 controller
 artifacts and the other four retained 94 each. Publication attempts
 (`pub_62bf69e7a67e430cae7e149838f6ba08`,
 `pub_538490da6e4c4fee9bca16fc059bb653`,
@@ -450,7 +448,7 @@ imported as `pub_3c2bb946dc294069ad70a3acfd04268a`; the public report shows
 three passed validations and three accepted measurements while correctly
 remaining `publishable=false` for its single repetition and shared-host
 topology. The implementation-owned Incursa HTTP/3 package
-`quic-dotnet-dev@dev-20260717T203500Z-incursa-h3-availability`
+external HTTP/3 package
 (`c2a29b048741...`) was built without modifying its pending source-tree
 changes, admitted by the controller, and ran its two declared payload rows in
 `job-f99e3769217a420fa60ff9321ddd38c6`. Its 1 KiB and 64 KiB rows passed
@@ -497,7 +495,7 @@ The current Caddy/aioquic/nginx payload cohort passed all six cells in
 `job-fe8a381ddc5b4ff69477059464a1a4c8`, published as
 `pub_30852441a8344751ac8fb3105b2aa9f7` at
 `https://lab.incursa.com/reports/rack-lab-h3-current-payload-v20260717-docker-h3-local-v1-cell-1-matrix`.
-The current Incursa/Kestrel/quic-go process payload cohort passed all six cells
+The current process payload cohort for Incursa, Kestrel and quic-go passed all six cells
 in `job-a2ea3d6616d44c099dc650b5f636e276`, published as
 `pub_b6d0adf6442e41c6943923012c5f76a4` at
 `https://lab.incursa.com/reports/rack-lab-h3-current-payload-v20260717-process-h3-local-v1-cell-1-matrix`.
@@ -802,7 +800,7 @@ host `r920` and only one outer repetition was retained.
   ID and version. All 71 retained `run.json`, `aggregate-results.json`,
   `evidence-bundle.json`, and `lab-package-provenance.json`; 57 recorded a
   directly assigned worker and the remaining 14 recorded the explicit
-  `plab-worker-load-01 -> plab-worker-sut-01` cross-worker reservation and
+  `load generator -> target` cross-worker reservation and
   capability-matched attempt nodes. The audit queried 92 unique cited jobs and
   found no unmatched current package.
 - [ ] Run at least three clean repetitions for comparable observations and at

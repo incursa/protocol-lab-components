@@ -1,0 +1,19 @@
+{
+  "echo": {
+    "protocol": "quic",
+    "sentBytes": 1024,
+    "echoedBytes": 1024,
+    "payloadMatched": true,
+    "completedStreams": 1,
+    "latencySamples": 1,
+    "timeouts": 0,
+    "errors": 0
+  },
+  "status": {
+    "protocol": "h3",
+    "method": "GET",
+    "path": "/status",
+    "statusCode": 200,
+    "fallbackDetected": false
+  }
+}
