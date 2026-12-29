@@ -13,7 +13,7 @@
       "implementation": {
         "packageId": "org.protocol-lab.components.implementation.quiche-raw",
         "packageVersion": "0.1.0",
-        "componentClosureDigest": "6090a3c508503ef784185483e418d1adc8bd45f69f8f427d11d286de8b425fad"
+        "componentClosureDigest": "36fdbc244938961802428fa60eb24c15bfd7bdfe8d2fe341d26c7afb3a2a30b8"
       },
       "executor": {
         "packageId": "org.protocol-lab.components.executor.quic-go-raw-load",
