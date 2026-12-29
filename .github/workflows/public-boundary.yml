@@ -1,0 +1,20 @@
+name: Public boundary
+
+on: [pull_request, push]
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Test boundary rules
+        shell: bash
+        run: pwsh -NoProfile -File ./scripts/Test-PublicBoundary.ps1 -SelfTest
+      - name: Check tracked files
+        shell: bash
+        run: pwsh -NoProfile -File ./scripts/Test-PublicBoundary.ps1

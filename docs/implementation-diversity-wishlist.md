@@ -51,12 +51,6 @@ currently centered on Kestrel.
 
 ## Delivered baselines and integration heads
 
-Implementation work is isolated on
-`codex/implementation-diversity-20260713`; runner proof work is isolated on
-`codex/implementation-diversity-runner-20260714`; public contract reconciliation
-is isolated on `codex/http2-v2-reconciliation-20260713`. Unrelated dirty
-worktrees and the concurrent QUIC benchmark stream were not used or modified.
-
 | Surface | Delivered commit(s) | Result |
 | --- | --- | --- |
 | Public contracts | `f8117f3967c35f91baa9a19277d52f9e2c4a0c85`, `0dbb719` | HTTP/2 and HTTP/1 comparison topology and implementation selectors reconciled |

@@ -67,10 +67,7 @@ dockerCommandArguments:
     exec /usr/bin/http_server -o version=h3
     -c localhost,/tmp/certs/cert.pem,/tmp/certs/priv.key
     -c host.docker.internal,/tmp/certs/cert.pem,/tmp/certs/priv.key
-    -c plab-worker-sut-01,/tmp/certs/cert.pem,/tmp/certs/priv.key
-    -c plab-worker-load-01,/tmp/certs/cert.pem,/tmp/certs/priv.key
-    -c 10.50.0.11,/tmp/certs/cert.pem,/tmp/certs/priv.key
-    -c 10.50.0.12,/tmp/certs/cert.pem,/tmp/certs/priv.key
+    -c "${PLAB_SERVER_NAME:-peer.plab.test},/tmp/certs/cert.pem,/tmp/certs/priv.key"
     -s 0.0.0.0:4433 -r /tmp/www -L info
 startup:
   port:

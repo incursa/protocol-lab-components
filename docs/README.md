@@ -4,6 +4,8 @@ This documentation supports the component package repository.
 
 ## Start Here
 
+- [Public repository checks and non-production keys](public-boundary.md) explains the guard and test credentials.
+
 - [Third-party package consumption](third-party-package-consumption.md) gives
   the shortest verified path to build, inspect, attest, and pin a package.
 - [Package scripts](../scripts/package/README.md) documents individual and
@@ -32,9 +34,10 @@ This documentation supports the component package repository.
   explanation required to make that evidence understandable.
 - [Implementation coverage baseline](implementation-coverage-baseline.json)
   reconciles every local implementation package and decision directory with
-  the QUIC/HTTP3 inventory, cited live-evidence state, and the sibling site's
-  authored public implementation catalog. Validate it with
-  `pwsh ./scripts/package/Test-ImplementationCoverageBaseline.ps1`.
+  the QUIC/HTTP3 inventory, cited live-evidence state, and the public catalog
+  snapshot. Validate it with
+  `pwsh ./scripts/package/Test-ImplementationCoverageBaseline.ps1`. Pass `-CatalogPath` to also
+  compare a directory of Markdown catalog entries.
 - [Raw QUIC interop-image feasibility](raw-quic-interop-image-feasibility-2026-07-16.md)
   records exact compatibility decisions where an upstream interop binary does
   not expose the canonical raw ALPN and stream contract.
@@ -43,9 +46,8 @@ This documentation supports the component package repository.
   and s2n-tls no-package decisions.
 - [Contributor agreement automation](contributor-agreement-automation.md)
   records the owner setup required for the CLA workflow.
-- The QUIC/HTTP/3 parity matrix lives in
-  [`incursa/quic-dotnet`](https://github.com/incursa/quic-dotnet/blob/main/docs/protocol-lab/quic-http3-component-parity-matrix.md)
-  because `quic-dotnet` owns the Incursa support and proof story.
+- [QUIC and HTTP/3 inventory](quic-http3-implementation-inventory.json) lists
+  upstream sources and distinguishes external implementations from local packages.
 
 ## Manifest Names
 

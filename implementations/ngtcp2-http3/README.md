@@ -1,6 +1,6 @@
 # ngtcp2/nghttp3 HTTP/3 Implementation Wrapper
 
-`ngtcp2-http3` packages the Docker-backed ngtcp2/nghttp3 client/server image used by the `quic-dotnet` HTTP/3 external interop lane.
+`ngtcp2-http3` packages the Docker-backed ngtcp2/nghttp3 client/server image used by the HTTP/3 external interop lane.
 
 ## Declared Coverage
 
@@ -16,15 +16,15 @@
 - Base image: `ghcr.io/ngtcp2/ngtcp2-interop:latest`
 - Base image ID: `sha256:f3703cc822d79f246bb44bbf89b6632438730c52b5c23aaa305c8bbda29f27af`
 - Base repo digest: `ghcr.io/ngtcp2/ngtcp2-interop@sha256:f3703cc822d79f246bb44bbf89b6632438730c52b5c23aaa305c8bbda29f27af`
-- Source evidence: `C:\src\incursa\quic-dotnet\.artifacts\http3-external\20260619T184606Z\peer-tool-manifest.json`
+- Historical source run: `interop-20260619T184606Z`
 
 ## Scenario Evidence
 
 | External row | Scenarios | Status | Evidence |
 | --- | --- | --- | --- |
-| `ngtcp2-client__incursa-server` | `get-small`, `not-found`, `get-large`, `many-headers` | pass | `C:\src\incursa\quic-dotnet\.artifacts\http3-external\20260619T125600Z` |
-| `ngtcp2-client__incursa-server` | `get-empty`, `split-data` | pass | `C:\src\incursa\quic-dotnet\.artifacts\http3-external\20260619T130112Z` |
-| `incursa-client__ngtcp2-server` | `get-empty`, `get-small`, `not-found`, `get-large` | pass after earlier handshake timeouts | latest passing proofs exist under `C:\src\incursa\quic-dotnet\.artifacts\http3-external\20260619T130437Z` and `C:\src\incursa\quic-dotnet\.artifacts\http3-external\20260619T184808Z`; earlier failures reported `handshake timeout` |
+| `ngtcp2-client__incursa-server` | `get-small`, `not-found`, `get-large`, `many-headers` | pass | `interop-20260619T125600Z` |
+| `ngtcp2-client__incursa-server` | `get-empty`, `split-data` | pass | `interop-20260619T130112Z` |
+| `incursa-client__ngtcp2-server` | `get-empty`, `get-small`, `not-found`, `get-large` | pass after earlier handshake timeouts | passing runs `interop-20260619T130437Z` and `interop-20260619T184808Z`; earlier failures reported `handshake timeout` |
 | `incursa-client__ngtcp2-server` | `many-headers`, `split-data` | skipped | peer server rows are not wired for these scenarios in the current harness |
 
 External interop rows remain useful characterization evidence, but they are not accepted official ProtocolLab rows until the server under test emits the required scenario content types.

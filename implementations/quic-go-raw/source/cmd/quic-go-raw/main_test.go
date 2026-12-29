@@ -18,7 +18,7 @@ import (
 
 func TestParseOptionsUsesProtocolLabBindEnvironment(t *testing.T) {
 	t.Setenv("PROTOCOL_LAB_TARGET_BIND_ADDRESS", "0.0.0.0")
-	t.Setenv("PROTOCOL_LAB_TARGET_ADVERTISE_HOST", "10.50.0.11")
+	t.Setenv("PROTOCOL_LAB_TARGET_ADVERTISE_HOST", "192.0.2.11")
 	t.Setenv("PLAB_QUIC_PORT", "5547")
 
 	opts, err := parseOptions(nil)
@@ -29,8 +29,8 @@ func TestParseOptionsUsesProtocolLabBindEnvironment(t *testing.T) {
 	if opts.listen != "0.0.0.0:5547" {
 		t.Fatalf("listen = %q, want 0.0.0.0:5547", opts.listen)
 	}
-	if opts.advertiseHost != "10.50.0.11" {
-		t.Fatalf("advertiseHost = %q, want 10.50.0.11", opts.advertiseHost)
+	if opts.advertiseHost != "192.0.2.11" {
+		t.Fatalf("advertiseHost = %q, want 192.0.2.11", opts.advertiseHost)
 	}
 	if opts.alpn != defaultALPN {
 		t.Fatalf("alpn = %q, want %q", opts.alpn, defaultALPN)

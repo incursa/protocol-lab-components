@@ -1,0 +1,43 @@
+{
+  "evidenceKind": "synthetic",
+  "observationsSha256": "d08f10fe8f2019a57f80f82ed6c431cc45e227b7781095a69a891b00dfbe1a02",
+  "workloads": [
+    {
+      "scenarioId": "quic.transport.latency.echo-1kb",
+      "scenarioRevision": "f053c752e8469fbe5d8771b095ee61c99724496971160322f142e7457bb50f39",
+      "scenarioPackage": {
+        "packageId": "org.protocol-lab.components.scenario.raw-quic-transport",
+        "packageVersion": "0.1.15",
+        "sha256": "c61073c27a455b20946afd5e5fb46475230709b6317123703484d26b5e26ea57"
+      },
+      "implementation": {
+        "packageId": "org.protocol-lab.components.implementation.quiche-raw",
+        "packageVersion": "0.1.0",
+        "componentClosureDigest": "6090a3c508503ef784185483e418d1adc8bd45f69f8f427d11d286de8b425fad"
+      },
+      "executor": {
+        "packageId": "org.protocol-lab.components.executor.quic-go-raw-load",
+        "packageVersion": "0.1.15",
+        "componentClosureDigest": "9f26f68fd0a55f6267bc1e145874642be7082ed142d85a6e959a3d0b2d19867b"
+      },
+      "validation": "passed"
+    },
+    {
+      "scenarioId": "http3.core.status",
+      "scenarioRevision": "85a2d2da4c3cfb0c44014676d83cf0961c8e71b3da9b00aa79798c0192c097d7",
+      "implementation": {
+        "packageId": "org.protocol-lab.components.implementation.caddy-http3",
+        "packageVersion": "0.1.11",
+        "componentClosureDigest": "9d1d6f5f05c1fff8908abee4effffb9653a511bfc2190947feed321684ac510a",
+        "sha256": "192b4e9a36fa585fd223e9a709f8d9fd4f4c28ea8970cbb0ba46aa3795cf9a37"
+      },
+      "executor": {
+        "packageId": "org.protocol-lab.components.executor.curl-http3-client",
+        "packageVersion": "0.1.8",
+        "componentClosureDigest": "6e3ec20f84c228f3d8a036aca5c9a441cc2719a26cdcad918ab02e4e292426ed",
+        "sha256": "b1a303a4c903576a2f2a8a1a7de4d183eae2c9c75f0066f4ef3a6170c2515c05"
+      },
+      "validation": "passed"
+    }
+  ]
+}

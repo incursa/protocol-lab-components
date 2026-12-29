@@ -42,11 +42,11 @@ func TestProtocolProofRetainsZeroDatagramLoss(t *testing.T) {
 }
 
 func TestNormalizeTargetPreservesLogicalAuthority(t *testing.T) {
-	actual, logical, err := normalizeTarget("https://10.10.99.85:5461")
+	actual, logical, err := normalizeTarget("https://192.0.2.85:5461")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if actual != "10.10.99.85:5461" {
+	if actual != "192.0.2.85:5461" {
 		t.Fatalf("actual = %s", actual)
 	}
 	if logical != "https://webtransport.plab.test:5461/webtransport/echo" {

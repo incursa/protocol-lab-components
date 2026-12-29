@@ -34,7 +34,7 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           storage-token: ${{ secrets.INCURSA_CONTRIBUTOR_AGREEMENTS_TOKEN }}
           storage-owner: incursa
-          storage-repo: contributor-agreements
+          storage-repo: ${{ secrets.CLA_STORAGE_REPOSITORY }}
           storage-path: signatures/incursa-contributor-agreement-v1.json
           storage-branch: main
           agreement-id: incursa-contributor-agreement-v1

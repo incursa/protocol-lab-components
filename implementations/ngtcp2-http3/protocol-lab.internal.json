@@ -43,7 +43,7 @@
         "repoDigest": "incursa-protocol-lab-ngtcp2-http3@sha256:1b7c59a659c05c9e5b4c34f2907e8a6c2683bf8f083063a419b4c01bdf4ab0ef",
         "sourceImageId": "sha256:f3703cc822d79f246bb44bbf89b6632438730c52b5c23aaa305c8bbda29f27af",
         "sourceRepoDigest": "ghcr.io/ngtcp2/ngtcp2-interop@sha256:f3703cc822d79f246bb44bbf89b6632438730c52b5c23aaa305c8bbda29f27af",
-        "source": "C:/src/incursa/quic-dotnet/.artifacts/http3-external/20260619T184606Z/peer-tool-manifest.json"
+        "source": "interop-20260619T184606Z"
       }
     ]
   },
@@ -69,7 +69,7 @@
           "get-large",
           "many-headers"
         ],
-        "artifactRun": "C:/src/incursa/quic-dotnet/.artifacts/http3-external/20260619T125600Z"
+        "artifactRun": "interop-20260619T125600Z"
       },
       {
         "target": "ngtcp2-client__incursa-server",
@@ -77,7 +77,7 @@
           "get-empty",
           "split-data"
         ],
-        "artifactRun": "C:/src/incursa/quic-dotnet/.artifacts/http3-external/20260619T130112Z"
+        "artifactRun": "interop-20260619T130112Z"
       },
       {
         "target": "incursa-client__ngtcp2-server",
@@ -85,7 +85,7 @@
           "get-empty",
           "get-small"
         ],
-        "artifactRun": "C:/src/incursa/quic-dotnet/.artifacts/http3-external/20260619T130437Z"
+        "artifactRun": "interop-20260619T130437Z"
       },
       {
         "target": "incursa-client__ngtcp2-server",
@@ -93,7 +93,7 @@
           "not-found",
           "get-large"
         ],
-        "artifactRun": "C:/src/incursa/quic-dotnet/.artifacts/http3-external/20260619T184808Z"
+        "artifactRun": "interop-20260619T184808Z"
       }
     ],
     "failedRows": [
@@ -105,10 +105,10 @@
           "get-large"
         ],
         "artifactRuns": [
-          "C:/src/incursa/quic-dotnet/.artifacts/http3-external/20260619T124359Z",
-          "C:/src/incursa/quic-dotnet/.artifacts/http3-external/20260619T124545Z",
-          "C:/src/incursa/quic-dotnet/.artifacts/http3-external/20260619T124926Z",
-          "C:/src/incursa/quic-dotnet/.artifacts/http3-external/20260619T184606Z"
+          "interop-20260619T124359Z",
+          "interop-20260619T124545Z",
+          "interop-20260619T124926Z",
+          "interop-20260619T184606Z"
         ],
         "reason": "Earlier runs reported handshake timeout; later focused rows passed after server invocation/network wiring was refined."
       }
