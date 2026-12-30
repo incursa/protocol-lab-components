@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/brand/protocol-lab-readme-header-white.svg">
-    <img src="./assets/brand/protocol-lab-readme-header.svg" width="430" alt="ProtocolLab">
+    <img src="./assets/brand/protocol-lab-readme-header.svg" width="430" alt="ProtocolLab by Incursa">
   </picture>
 </p>
 
@@ -232,7 +232,7 @@ terms. The files under [`assets/brand/`](assets/brand/) are not component
 package payloads and do not change package behavior.
 
 The repository's code and documentation are licensed under Apache-2.0. The
-ProtocolLab name, Measurement Gate logo and symbol, and files under
+ProtocolLab name, River P logo and symbol, and files under
 `assets/brand/` are separate proprietary brand assets and are not licensed
 under Apache-2.0. See the local [brand asset license boundary](assets/brand/LICENSE.md).
 
