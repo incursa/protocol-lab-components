@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [string]$HostName = "127.0.0.1",
+    [string]$HostName = "localhost",
     [int]$Port = 4433,
     [string]$H3SpecExecutable = "h3spec",
     [string[]]$H3SpecPrefixArguments = @(),
@@ -20,11 +20,9 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$targetScheme = ''
 
 if ($HostName -match '^https?://') {
     $uri = [Uri]$HostName
-    $targetScheme = $uri.Scheme
     if (-not [string]::IsNullOrWhiteSpace($uri.Host)) {
         $HostName = $uri.Host
     }
@@ -43,7 +41,6 @@ if ($HostName -match '^https?://') {
 foreach ($argument in $RemainingArguments) {
     if ($argument -match '^https?://') {
         $uri = [Uri]$argument
-        $targetScheme = $uri.Scheme
         if (-not [string]::IsNullOrWhiteSpace($uri.Host)) {
             $HostName = $uri.Host
         }
@@ -63,10 +60,14 @@ foreach ($argument in $RemainingArguments) {
     }
 }
 
-$autoNoValidateCertificate = $false
-if (-not $NoValidateCertificate -and $targetScheme -eq 'https' -and $HostName -in @('127.0.0.1', 'localhost', '::1')) {
+if ($HostName -eq '[::1]') {
+    $HostName = '::1'
+}
+
+$isLoopback = $HostName -in @('localhost', '127.0.0.1', '::1')
+$autoNoValidateCertificate = $isLoopback -and -not $PSBoundParameters.ContainsKey('NoValidateCertificate')
+if ($autoNoValidateCertificate) {
     $NoValidateCertificate = $true
-    $autoNoValidateCertificate = $true
 }
 
 function Resolve-ComponentPath {
@@ -171,7 +172,7 @@ if ($AcquireH3Spec) {
     $H3SpecExecutable = [string]$toolManifest.executable
     $H3SpecPrefixArguments = @($toolManifest.prefixArguments)
 
-    if ($HostName -in @('127.0.0.1', 'localhost') -and -not [string]::IsNullOrWhiteSpace([string]$toolManifest.recommendedHostName)) {
+    if ($isLoopback -and -not [string]::IsNullOrWhiteSpace([string]$toolManifest.recommendedHostName)) {
         $effectiveHostName = [string]$toolManifest.recommendedHostName
     }
 }

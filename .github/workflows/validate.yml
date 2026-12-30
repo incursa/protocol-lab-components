@@ -40,6 +40,10 @@ jobs:
         shell: pwsh
         run: ./scripts/package/Validate-ProtocolLabComponentManifests.ps1
 
+      - name: Check h3spec target and certificate validation defaults
+        shell: pwsh
+        run: ./scripts/Test-H3SpecTargets.ps1
+
       - name: Verify offline independent peer evidence and rejection cases
         shell: pwsh
         run: ./scripts/package/Test-IndependentPeerEvidence.ps1
