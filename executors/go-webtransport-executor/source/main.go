@@ -32,7 +32,7 @@ const (
 	loadGeneratorVersion    = "0.2.2"
 	engineModule            = "github.com/quic-go/webtransport-go"
 	engineModuleVersion     = "v0.11.1"
-	authorityCommit         = "ea645b0a1c633db16da544d835618c5919f3e69b"
+	authorityCommit         = "908609868bb37cec812f667635727ff1d18c3071"
 	streamScenarioID        = "webtransport.session-bidi-echo"
 	datagramScenarioID      = "webtransport.session-datagram-echo"
 	streamProfileID         = "webtransport-smoke"

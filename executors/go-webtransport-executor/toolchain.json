@@ -1,5 +1,5 @@
 {
   "executor": {"language": "go", "module": "org.protocol-lab.components.executor.go-webtransport-executor", "version": "0.2.2", "buildFlags": ["-mod=readonly", "-buildvcs=false", "-trimpath"]},
   "loadGenerator": {"id": "webtransport-go-load", "version": "0.2.2", "engineModule": "github.com/quic-go/webtransport-go", "engineModuleVersion": "v0.11.1", "license": "MIT", "source": "https://github.com/quic-go/webtransport-go", "sourceTagCommit": "d03fbc34952e05e833ab2a3810ab55aeefe2bf30", "thirdPartyLicenseFiles": ["third-party/webtransport-go-LICENSE.txt", "third-party/quic-go-LICENSE.txt", "third-party/httpsfv-LICENSE.txt", "third-party/qpack-LICENSE.txt"]},
-  "authority": {"repository": "https://github.com/incursa/protocol-lab", "commit": "ea645b0a1c633db16da544d835618c5919f3e69b"}
+  "authority": {"repository": "https://github.com/incursa/protocol-lab", "commit": "908609868bb37cec812f667635727ff1d18c3071"}
 }
