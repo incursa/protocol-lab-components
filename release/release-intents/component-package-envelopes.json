@@ -1,0 +1,7 @@
+{
+  "schemaVersion": "protocol-lab.release-intent.v1",
+  "id": "component-package-envelopes",
+  "classification": "no-release",
+  "components": [],
+  "reason": "Portable envelopes wrap existing native packages. The validation and inventory changes leave all component versions and native package inputs unchanged."
+}
