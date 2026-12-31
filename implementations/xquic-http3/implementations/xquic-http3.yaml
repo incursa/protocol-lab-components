@@ -35,16 +35,16 @@ scenarioCoverage:
   http3.external.peer-characterization:
     status: supported
     endpoint: /
-    reason: The paired digest-pinned XQUIC client observes HTTP/3 status 200; response completion warnings remain retained diagnostic evidence.
+    reason: GET / serves the index file with HTTP/3 status 200 and a complete response.
   http3.core.status:
     status: unsupported
     reason: The upstream interop sample does not implement ProtocolLab's canonical JSON fixture contract.
   http3.payload.bytes.1kb:
     status: unsupported
-    reason: No official payload row is claimed because the interop sample does not deliver a response FIN to the tested clients.
+    reason: The package stages only the diagnostic index file.
   raw-quic:
     status: unsupported
-    reason: demo_server exposes interop file-server behavior and no arbitrary raw application callback.
+    reason: The interop server exposes no arbitrary raw application callback.
 entrypoint:
   kind: pwsh
   path: run.ps1
@@ -63,11 +63,12 @@ dockerCommandArguments:
     set -euo pipefail;
     cd /xquic_bin;
     mkdir -p /tmp/www /tmp/certs /logs;
-    printf 'xquic-http3-peer\n' > /tmp/www/index.html;
+    printf 'xquic-http3-peer\n' >/tmp/www/index.html;
     openssl req -x509 -newkey rsa:2048 -nodes -subj /CN=localhost -days 3650 -keyout /tmp/certs/priv.key -out /tmp/certs/cert.pem >/logs/openssl.stdout 2>/logs/openssl.stderr;
     cp /tmp/certs/priv.key server.key;
     cp /tmp/certs/cert.pem server.crt;
-    exec ./demo_server -l d -L /logs/server.log -p 4433 -D /tmp/www -i -M
+    test -r ./root-index.so;
+    LD_PRELOAD=/xquic_bin/root-index.so exec ./demo_server -l d -L /logs/server.log -p 4433 -D /tmp/www -i -M
 startup:
   port:
     name: h3
