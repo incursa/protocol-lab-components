@@ -1,0 +1,7 @@
+{
+  "schemaVersion": "protocol-lab.release-intent.v1",
+  "id": "webtransport-scenario-handshake",
+  "classification": "no-release",
+  "components": [],
+  "reason": "Validate the corrected extended CONNECT requirement in both WebTransport echo scenarios. This change authorizes no package publication or tag."
+}
