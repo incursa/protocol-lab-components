@@ -143,3 +143,69 @@ jobs:
             artifacts/packages/SHA256SUMS.txt
             artifacts/packages/package-validation-summary.json
             artifacts/packages/package-validation-summary.md
+
+      - name: Checkout the locked public result schema
+        uses: actions/checkout@v7
+        with:
+          repository: incursa/protocol-lab
+          ref: d5b78d7c07ef0e8a600e92887da2aa150ab89a60
+          path: artifacts/contract-source
+          sparse-checkout: schemas/measurement/v2
+          persist-credentials: false
+
+      - name: Set up result schema validation
+        shell: bash
+        run: |
+          python3 -m venv "$RUNNER_TEMP/contract-checks"
+          "$RUNNER_TEMP/contract-checks/bin/python" -m pip install 'jsonschema==4.26.0' 'rfc3339-validator==0.1.4'
+          echo "$RUNNER_TEMP/contract-checks/bin" >> "$GITHUB_PATH"
+
+      - name: Run the extracted KeyUpdate packages and verify their result snapshots
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          ./scripts/package/Test-OpenSslTls13KeyUpdateThreePackageSmoke.ps1 `
+            -RuntimeIdentifier linux-x64 -PackageRoot ./artifacts/packages `
+            -PublicRoot ./artifacts/contract-source
+
+  windows-key-update:
+    name: Check Windows KeyUpdate artifacts on long paths
+    needs: build-packages
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Checkout the locked public result schema
+        uses: actions/checkout@v7
+        with:
+          repository: incursa/protocol-lab
+          ref: d5b78d7c07ef0e8a600e92887da2aa150ab89a60
+          path: artifacts/contract-source
+          sparse-checkout: schemas/measurement/v2
+          persist-credentials: false
+
+      - name: Download the full build output
+        uses: actions/download-artifact@v8
+        with:
+          name: protocol-lab-component-packages
+          path: artifacts/packages
+
+      - name: Set up result schema validation
+        shell: pwsh
+        run: |
+          python -m venv "$env:RUNNER_TEMP/contract-checks"
+          if ($LASTEXITCODE -ne 0) { throw 'Could not create the schema validation environment.' }
+          & "$env:RUNNER_TEMP/contract-checks/Scripts/python.exe" -m pip install 'jsonschema==4.26.0' 'rfc3339-validator==0.1.4'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not install the schema validation dependencies.' }
+          "$env:RUNNER_TEMP/contract-checks/Scripts" >> $env:GITHUB_PATH
+
+      - name: Verify the Windows packages and artifact hashes beyond MAX_PATH
+        shell: pwsh
+        run: |
+          ./scripts/package/Test-OpenSslTls13KeyUpdateThreePackageSmoke.ps1 `
+            -RuntimeIdentifier win-x64 -PackageRoot ./artifacts/packages `
+            -PublicRoot ./artifacts/contract-source -LongArtifactPath

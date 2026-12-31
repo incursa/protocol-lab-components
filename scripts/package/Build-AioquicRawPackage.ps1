@@ -20,7 +20,6 @@ $sourceRunSh = Join-Path $componentRoot 'run.sh'
 $sourceCert = Join-Path $Root 'implementations/aioquic-http3/certs/leaf.pem'
 $sourceKey = Join-Path $Root 'implementations/aioquic-http3/certs/leaf-key.pem'
 $sourceLicense = Join-Path $Root 'implementations/aioquic-http3/third-party/aioquic-LICENSE.txt'
-$buildImage = 'incursa-protocol-lab-aioquic-raw-build:0.1.0'
 
 foreach ($path in @($sourcePackageManifest, $sourceInternalManifest, $sourceImplementationManifest, $sourceRunSh, $sourceCert, $sourceKey, $sourceLicense, (Join-Path $sourceRoot 'server.py'), (Join-Path $sourceRoot 'requirements-build.txt'), (Join-Path $sourceRoot 'Dockerfile'))) {
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
@@ -28,14 +27,15 @@ foreach ($path in @($sourcePackageManifest, $sourceInternalManifest, $sourceImpl
     }
 }
 
+$packageManifest = Get-Content -LiteralPath $sourcePackageManifest -Raw | ConvertFrom-Json
+$packageId = [string]$packageManifest.packageId
+$packageVersion = [string]$packageManifest.packageVersion
+$buildImage = "incursa-protocol-lab-aioquic-raw-build:$packageVersion"
 & docker build --pull --tag $buildImage --file (Join-Path $sourceRoot 'Dockerfile') $Root
 if ($LASTEXITCODE -ne 0) {
     throw "aioquic raw image build failed with exit code $LASTEXITCODE."
 }
 
-$packageManifest = Get-Content -LiteralPath $sourcePackageManifest -Raw | ConvertFrom-Json
-$packageId = [string]$packageManifest.packageId
-$packageVersion = [string]$packageManifest.packageVersion
 $stagingRoot = Join-Path $OutputRoot $componentName
 $packageRoot = Join-Path $stagingRoot 'package'
 $packageBinLinux = Join-Path $packageRoot 'bin/linux-x64'

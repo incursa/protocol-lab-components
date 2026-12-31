@@ -43,6 +43,11 @@ $rid = switch ($RuntimeIdentifier) {
 $releaseRoot = if ($rid.target) { "target/$($rid.target)/release" } else { 'target/release' }
 $buildArgs=@("+$Toolchain",'build','--locked','--release','--manifest-path',(Join-Path $sourceRoot 'Cargo.toml'))
 if($rid.target){$buildArgs+=@('--target',$rid.target)}
+if ($RuntimeIdentifier -eq 'win-x64' -and ($rid.target -eq 'x86_64-pc-windows-gnu' -or $Toolchain -like '*-windows-gnu')) {
+    # Pass the PE timestamp option only to the final GNU-linked binary.
+    $buildArgs[1] = 'rustc'
+    $buildArgs += @('--', '-C', 'link-arg=-Wl,--no-insert-timestamp')
+}
 $savedLinker=$env:CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER
 try{
     if($RuntimeIdentifier-eq'linux-x64'-and$IsWindows){

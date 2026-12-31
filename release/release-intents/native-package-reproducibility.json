@@ -1,0 +1,7 @@
+{
+  "schemaVersion": "protocol-lab.release-intent.v1",
+  "id": "native-package-reproducibility",
+  "classification": "no-release",
+  "components": [],
+  "reason": "Reserve distinct wrapper versions for reproducible native builds. Existing immutable packages and historical evidence retain their original identities. No publication is authorized."
+}

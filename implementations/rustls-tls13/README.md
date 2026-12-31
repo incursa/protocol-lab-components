@@ -9,3 +9,6 @@ fresh full handshake is the only admitted behavior.
 The implementation is a comparable library-backed runtime row. The separate
 `rustls-tls13-early-data` package remains a capability-specific target and does
 not contribute evidence to this full-handshake cohort.
+
+The GNU Windows build omits the PE link timestamp. Compare archives from
+the same target and toolchain when checking for reproducible package bytes.

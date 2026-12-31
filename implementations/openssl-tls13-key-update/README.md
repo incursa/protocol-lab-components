@@ -8,3 +8,6 @@ the exact deterministic post-update transfer without publishing traffic secrets.
 
 Every other committed TLS identity is explicitly unsupported. Unknown identities
 remain distinct configuration failures and are never substituted.
+
+The source build fixes OpenSSL's build date and omits the Windows link
+timestamp. Compare packages with the same target, linkage and toolchain.

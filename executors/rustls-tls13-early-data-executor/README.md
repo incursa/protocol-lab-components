@@ -10,3 +10,6 @@ resumed handshake. It records exact TLS 1.3, AES-128-GCM, X25519, ALPN,
 certificate identity, session state, payload hash, outcome, and raw artifacts.
 Every other committed TLS identity is recognized as unsupported; unknown IDs
 fail separately and no scenario is substituted.
+
+The GNU Windows build omits the PE link timestamp. Compare archives from
+the same target and toolchain when checking for reproducible package bytes.
