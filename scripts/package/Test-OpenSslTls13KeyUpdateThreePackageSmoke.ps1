@@ -25,8 +25,8 @@ function Set-CommonEnvironment([string]$EvidenceRoot,[string]$ScenarioHash,[stri
 if(Test-Path $ArtifactRoot){Remove-Item -LiteralPath $ArtifactRoot -Recurse -Force}
 New-Item -ItemType Directory -Force $ArtifactRoot|Out-Null
 $scenarioArchive=Resolve-OnePackage 'org.protocol-lab.components.scenario.tls13-handshake-performance.0.2.2.plabpkg'
-$executorArchive=Resolve-OnePackage "org.protocol-lab.components.executor.openssl-tls13-key-update-executor.0.1.0.$RuntimeIdentifier.plabpkg"
-$targetArchive=Resolve-OnePackage "org.protocol-lab.components.implementation.openssl-tls13-key-update.0.1.0.$RuntimeIdentifier.plabpkg"
+$executorArchive=Resolve-OnePackage "org.protocol-lab.components.executor.openssl-tls13-key-update-executor.0.1.1.$RuntimeIdentifier.plabpkg"
+$targetArchive=Resolve-OnePackage "org.protocol-lab.components.implementation.openssl-tls13-key-update.0.1.1.$RuntimeIdentifier.plabpkg"
 $scenarioRoot=Join-Path $ArtifactRoot scenario;$executorRoot=Join-Path $ArtifactRoot executor;$targetRoot=Join-Path $ArtifactRoot target
 $scenarioManifest=Expand-Package $scenarioArchive $scenarioRoot;$executorManifest=Expand-Package $executorArchive $executorRoot;$targetManifest=Expand-Package $targetArchive $targetRoot
 $scenarioHash=(Get-FileHash $scenarioArchive.FullName -Algorithm SHA256).Hash.ToLowerInvariant();$executorHash=(Get-FileHash $executorArchive.FullName -Algorithm SHA256).Hash.ToLowerInvariant();$targetHash=(Get-FileHash $targetArchive.FullName -Algorithm SHA256).Hash.ToLowerInvariant()

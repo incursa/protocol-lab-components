@@ -8,3 +8,6 @@ It never enables key logging or publishes traffic-secret material.
 
 Every other committed TLS identity returns explicit `unsupported`; unknown IDs
 remain separate configuration errors.
+
+The source build fixes OpenSSL's build date and omits the Windows link
+timestamp. Compare packages with the same target, linkage and toolchain.

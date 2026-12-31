@@ -34,3 +34,6 @@ Build and validation:
 pwsh ./scripts/package/Build-AioquicRawPackage.ps1
 pwsh ./scripts/package/Validate-ProtocolLabComponentManifests.ps1
 ```
+
+The builder fixes Python's hash seed only while PyInstaller assembles the
+executable. The server and its self-tests use normal runtime randomization.

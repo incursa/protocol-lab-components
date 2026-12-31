@@ -9,7 +9,7 @@ COPY implementations/aioquic-raw/source/requirements-build.txt ./requirements-bu
 RUN python -m pip install --no-cache-dir --requirement requirements-build.txt
 COPY implementations/aioquic-raw/source/server.py ./server.py
 RUN python server.py --self-test \
-    && pyinstaller --clean --onefile --name aioquic-raw server.py \
+    && PYTHONHASHSEED=1 SOURCE_DATE_EPOCH=946684800 pyinstaller --clean --onefile --name aioquic-raw server.py \
     && dist/aioquic-raw --self-test \
     && mkdir -p /out/bin \
     && cp dist/aioquic-raw /out/bin/aioquic-raw

@@ -15,8 +15,8 @@ function Expand-Package([string]$Archive,[string]$Destination){New-Item -ItemTyp
 if(Test-Path $ArtifactRoot){Remove-Item -LiteralPath $ArtifactRoot -Recurse -Force}
 New-Item -ItemType Directory -Force $ArtifactRoot|Out-Null
 $scenarioArchive=Resolve-OnePackage 'org.protocol-lab.components.scenario.tls13-handshake-performance.0.2.2.plabpkg'
-$executorArchive=Resolve-OnePackage 'org.protocol-lab.components.executor.rustls-tls13-early-data-executor.0.1.0.win-x64.plabpkg'
-$targetArchive=Resolve-OnePackage 'org.protocol-lab.components.implementation.rustls-tls13-early-data.0.1.0.win-x64.plabpkg'
+$executorArchive=Resolve-OnePackage 'org.protocol-lab.components.executor.rustls-tls13-early-data-executor.0.1.1.win-x64.plabpkg'
+$targetArchive=Resolve-OnePackage 'org.protocol-lab.components.implementation.rustls-tls13-early-data.0.1.1.win-x64.plabpkg'
 $scenarioRoot=Join-Path $ArtifactRoot scenario;$executorRoot=Join-Path $ArtifactRoot executor;$targetRoot=Join-Path $ArtifactRoot target
 $scenarioManifest=Expand-Package $scenarioArchive $scenarioRoot;$executorManifest=Expand-Package $executorArchive $executorRoot;$targetManifest=Expand-Package $targetArchive $targetRoot
 $authority=Get-Content (Join-Path $scenarioRoot 'authority-lock.json') -Raw|ConvertFrom-Json

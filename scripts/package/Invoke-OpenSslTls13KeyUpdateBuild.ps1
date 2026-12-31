@@ -25,7 +25,7 @@ if($RuntimeIdentifier-eq'win-x64'-and$IsWindows){
     if($LASTEXITCODE-ne0-or$opensslVersion-notmatch'^OpenSSL 3\.3\.0 '){throw "Expected OpenSSL 3.3.0, observed '$opensslVersion'."}
     foreach($dll in @('libcrypto-3-x64__.dll','libssl-3-x64__.dll')){if(-not(Test-Path (Join-Path $OpenSslRoot "bin/$dll"))){throw "Required OpenSSL runtime $dll is missing."}}
     $output=Join-Path $buildRoot "$binaryBase.exe"
-    & $gcc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror "-I$(Join-Path $OpenSslRoot include)" (Join-Path $Root $sourceRelative) "-L$(Join-Path $OpenSslRoot lib)" -lssl -lcrypto -lws2_32 -o $output
+    & $gcc '-Wl,--no-insert-timestamp' -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror "-I$(Join-Path $OpenSslRoot include)" (Join-Path $Root $sourceRelative) "-L$(Join-Path $OpenSslRoot lib)" -lssl -lcrypto -lws2_32 -o $output
     if($LASTEXITCODE-ne0){throw "$Kind Windows build failed."}
     Copy-Item -LiteralPath (Join-Path $OpenSslRoot 'bin/libcrypto-3-x64__.dll'),(Join-Path $OpenSslRoot 'bin/libssl-3-x64__.dll') -Destination $buildRoot -Force
     & $output --self-test|Out-Host
@@ -44,6 +44,7 @@ if($RuntimeIdentifier-eq'win-x64'){
         New-Item -ItemType Directory -Force $targetBuildRoot,$executorBuildRoot|Out-Null
         $crossBuild=@"
 set -eu
+export SOURCE_DATE_EPOCH=946684800
 apk add --no-cache build-base perl mingw-w64-gcc curl tar >/dev/null
 mkdir -p /src/artifacts/toolchains/openssl-3.3.0-mingw64-static
 cd /src/artifacts/toolchains/openssl-3.3.0-mingw64-static
@@ -55,8 +56,8 @@ cd openssl-3.3.0
 ./Configure mingw64 no-shared no-tests no-asm --cross-compile-prefix=x86_64-w64-mingw32- >/dev/null
 make -j`$(nproc) build_sw >/dev/null
 cd /src
-x86_64-w64-mingw32-gcc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Iartifacts/toolchains/openssl-3.3.0-mingw64-static/openssl-3.3.0/include implementations/openssl-tls13-key-update/source/main.c artifacts/toolchains/openssl-3.3.0-mingw64-static/openssl-3.3.0/libssl.a artifacts/toolchains/openssl-3.3.0-mingw64-static/openssl-3.3.0/libcrypto.a -lws2_32 -lcrypt32 -static -o implementations/openssl-tls13-key-update/source/build/win-x64/openssl-tls13-key-update.exe
-x86_64-w64-mingw32-gcc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Iartifacts/toolchains/openssl-3.3.0-mingw64-static/openssl-3.3.0/include executors/openssl-tls13-key-update-executor/source/main.c artifacts/toolchains/openssl-3.3.0-mingw64-static/openssl-3.3.0/libssl.a artifacts/toolchains/openssl-3.3.0-mingw64-static/openssl-3.3.0/libcrypto.a -lws2_32 -lcrypt32 -static -o executors/openssl-tls13-key-update-executor/source/build/win-x64/openssl-tls13-key-update-executor.exe
+x86_64-w64-mingw32-gcc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Iartifacts/toolchains/openssl-3.3.0-mingw64-static/openssl-3.3.0/include implementations/openssl-tls13-key-update/source/main.c artifacts/toolchains/openssl-3.3.0-mingw64-static/openssl-3.3.0/libssl.a artifacts/toolchains/openssl-3.3.0-mingw64-static/openssl-3.3.0/libcrypto.a -lws2_32 -lcrypt32 -static -Wl,--no-insert-timestamp -o implementations/openssl-tls13-key-update/source/build/win-x64/openssl-tls13-key-update.exe
+x86_64-w64-mingw32-gcc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Iartifacts/toolchains/openssl-3.3.0-mingw64-static/openssl-3.3.0/include executors/openssl-tls13-key-update-executor/source/main.c artifacts/toolchains/openssl-3.3.0-mingw64-static/openssl-3.3.0/libssl.a artifacts/toolchains/openssl-3.3.0-mingw64-static/openssl-3.3.0/libcrypto.a -lws2_32 -lcrypt32 -static -Wl,--no-insert-timestamp -o executors/openssl-tls13-key-update-executor/source/build/win-x64/openssl-tls13-key-update-executor.exe
 "@
         & docker run --rm -v "${mountRoot}:/src" -w /src $LinuxImage sh -lc $crossBuild|Out-Host
         if($LASTEXITCODE-ne0){throw 'Windows OpenSSL cross-build failed.'}
@@ -77,6 +78,7 @@ if(-not($global:ProtocolLabOpenSslNativeBuildCompleted-and(Test-Path $targetOutp
     New-Item -ItemType Directory -Force $targetBuildRoot,$executorBuildRoot|Out-Null
     $nativeBuild=@"
 set -eu
+export SOURCE_DATE_EPOCH=946684800
 apk add --no-cache build-base perl curl tar >/dev/null
 mkdir -p /src/artifacts/toolchains/openssl-3.3.0-linux-x64-static
 cd /src/artifacts/toolchains/openssl-3.3.0-linux-x64-static
