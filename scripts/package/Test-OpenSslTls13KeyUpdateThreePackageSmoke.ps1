@@ -138,8 +138,10 @@ $schemaPath=Join-Path $ArtifactRoot 'protocol-execution-result.schema.json';$sch
 python -c "import json,jsonschema,sys; schema=json.load(open(sys.argv[1],encoding='utf-8')); value=json.load(open(sys.argv[2],encoding='utf-8')); jsonschema.Draft202012Validator(schema,format_checker=jsonschema.FormatChecker()).validate(value)" $schemaPath $v2Path
 if($LASTEXITCODE-ne0){throw 'Protocol Execution Result v2 schema validation failed.'}
 $labels = 'CLIENT_TRAFFIC_SECRET', 'SERVER_TRAFFIC_SECRET', 'CLIENT_HANDSHAKE_TRAFFIC_SECRET', 'SERVER_HANDSHAKE_TRAFFIC_SECRET'
-if (Get-ChildItem -LiteralPath $cellRoot -File | Select-String -SimpleMatch -Pattern $labels -Quiet) {
-    throw 'Traffic-secret material was published.'
+foreach ($artifact in Get-ChildItem -LiteralPath $cellRoot -File) {
+    if (Select-String -LiteralPath $artifact.FullName -SimpleMatch -Pattern $labels -Quiet) {
+        throw 'Traffic-secret material was published.'
+    }
 }
 
 if ($RuntimeIdentifier -eq 'win-x64') {
