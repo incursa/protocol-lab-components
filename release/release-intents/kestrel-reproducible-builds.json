@@ -1,0 +1,7 @@
+{
+  "schemaVersion": "protocol-lab.release-intent.v1",
+  "id": "kestrel-reproducible-builds",
+  "classification": "no-release",
+  "components": [],
+  "reason": "Validate reproducible Kestrel HTTP/1, HTTP/2 WebSocket and HTTP/3 package builds at new patch versions. This change authorizes no tag, publication or replacement."
+}

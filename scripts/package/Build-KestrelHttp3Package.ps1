@@ -25,6 +25,8 @@ dotnet publish (Join-Path $componentRoot 'src/KestrelHttp3.csproj') `
     --runtime linux-x64 `
     --self-contained true `
     -p:PublishSingleFile=true `
+    -p:Deterministic=true `
+    -p:IncludeSourceRevisionInInformationalVersion=false `
     -p:EnableCompressionInSingleFile=true `
     -p:PublishTrimmed=false `
     -p:DebugType=None `

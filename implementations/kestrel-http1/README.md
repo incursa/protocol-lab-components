@@ -53,6 +53,10 @@ Invoke-WebRequest http://127.0.0.1:8080/echo -Method Post -ContentType applicati
 
 ## Build Package
 
+The checkout revision belongs in the build attestation. The self-contained
+executable omits the revision and local debug paths so an unrelated commit
+doesn't change the archive when the toolchain and runtime stay the same.
+
 Build a self-contained package for the current Windows controller lane:
 
 ```powershell

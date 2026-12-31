@@ -99,6 +99,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Could not resolve changed component paths.' }
           Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'component-release-changed-paths.txt') -Value $paths
           $selection = ./scripts/package/Get-ProtocolLabComponentReleaseSelection.ps1 -ChangedPath $paths | ConvertFrom-Json
+          $kestrel = @($selection.selectedComponents.componentId | Where-Object { $_ -in 'kestrel-http1', 'kestrel-http2-websocket', 'kestrel-http3' })
+          $checkKestrel = $kestrel.Count -gt 0 -or $paths -contains 'scripts/package/Test-KestrelPackageReproducibility.ps1'
+          "kestrel-reproducibility=$($checkKestrel.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
           $rustls = $selection.selectedComponents.componentId -like 'rustls-tls13*'
           $smokeChanged = $paths -contains '.github/workflows/validate.yml' -or
             $paths -contains 'scripts/package/Test-RustlsWindowsPackages.ps1' -or
@@ -123,6 +126,11 @@ jobs:
         run: |
           $paths = @(Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'component-release-changed-paths.txt'))
           ./scripts/package/Invoke-ProtocolLabComponentSelectedBuilds.ps1 -ChangedPath $paths -RustlsRuntimeIdentifier linux-x64
+
+      - name: Check Kestrel package reproducibility across revision inputs
+        if: steps.selection.outputs.kestrel-reproducibility == 'true'
+        shell: pwsh
+        run: ./scripts/package/Test-KestrelPackageReproducibility.ps1 -OutputRoot (Join-Path $env:RUNNER_TEMP 'kestrel-reproducibility')
 
       - name: Record component selection
         shell: pwsh
