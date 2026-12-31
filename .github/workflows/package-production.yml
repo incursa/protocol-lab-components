@@ -8,6 +8,7 @@ on:
     paths:
       - '.github/workflows/package-production.yml'
       - 'executors/**'
+      - 'fixtures/independent-peers/windows-archives.lock.json'
       - 'implementations/**'
       - 'release/**'
       - 'scenarios/**'
@@ -25,6 +26,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      - name: Verify Windows offline peer evidence and rejection cases
+        shell: pwsh
+        run: ./scripts/package/Test-IndependentPeerEvidence.ps1
 
       - name: Set up the Windows GNU Rust toolchain
         shell: pwsh

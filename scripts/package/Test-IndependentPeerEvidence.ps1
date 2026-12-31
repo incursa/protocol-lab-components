@@ -82,7 +82,7 @@ function Get-Evidence([string]$Destination) {
     $caddy.sha256 = Get-Digest $server
     $curl = Get-Peer executors/curl-http3-client $statusId h3
     $curl.sha256 = Get-Digest $client
-    [ordered]@{
+    $report = [ordered]@{
         evidenceKind = 'synthetic'
         observationsSha256 = Get-Digest "$fixtures/observations.json"
         workloads = @(
@@ -107,6 +107,35 @@ function Get-Evidence([string]$Destination) {
             }
         )
     } | ConvertTo-Json -Depth 8
+    $report.Replace("`r`n", "`n")
+}
+
+function Get-WindowsEvidence([string]$LinuxEvidence, [object[]]$Pairs) {
+    $workloads = ($LinuxEvidence | ConvertFrom-Json).workloads
+    $archives = @($workloads[0].scenarioPackage, $workloads[1].implementation, $workloads[1].executor)
+    if ($Pairs.Count -ne $archives.Count) { throw 'Invalid archive pins: expected one pair per package.' }
+
+    $hashes = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    foreach ($pair in $Pairs) {
+        foreach ($hash in @($pair.linuxSha256, $pair.windowsSha256)) {
+            if ($hash -isnot [string] -or $hash -cnotmatch '\A[0-9a-f]{64}\z' -or !$hashes.Add($hash)) {
+                throw 'Invalid archive pins: expected distinct SHA-256 values.'
+            }
+        }
+    }
+
+    # Substitute only the expected archive fields. Hash the original ZIPs on each host.
+    $expected = $LinuxEvidence
+    foreach ($archive in $archives) {
+        $match = @($Pairs | Where-Object {
+            $_.packageId -is [string] -and $_.packageId -ceq $archive.packageId -and
+                $_.linuxSha256 -ceq $archive.sha256
+        })
+        if ($match.Count -ne 1) { throw "Invalid archive pins for $($archive.packageId)." }
+        $field = '"sha256": "' + $archive.sha256 + '"'
+        $expected = $expected.Replace($field, '"sha256": "' + $match[0].windowsSha256 + '"')
+    }
+    $expected
 }
 
 function Assert-Pins([string]$Expected, [string]$Actual) {
@@ -115,23 +144,39 @@ function Assert-Pins([string]$Expected, [string]$Actual) {
     }
 }
 
+function Assert-PinRejection([scriptblock]$Check, [string]$Reason) {
+    try { & $Check | Out-Null }
+    catch {
+        if ($_.Exception.Message -notlike "$Reason*") { throw }
+        return
+    }
+    throw "Expected rejection matching '$Reason'."
+}
+
 $run = Join-Path $output ([guid]::NewGuid().ToString('N'))
 try {
     $first = Get-Evidence "$run/first"
     $second = Get-Evidence "$run/second"
     Assert-Pins $first $second
     Set-Content -LiteralPath "$output/candidate.json" -Value $first -Encoding utf8NoBOM
-    $expected = (Get-Content "$fixtures/evidence.lock.json" -Raw).TrimEnd("`r", "`n")
+    $linux = (Get-Content "$fixtures/evidence.lock.json" -Raw).TrimEnd("`r", "`n")
+    $pairs = Get-Content "$fixtures/windows-archives.lock.json" -Raw | ConvertFrom-Json
+    $windows = Get-WindowsEvidence $linux $pairs
+    $expected = if ($IsWindows) { $windows } else { $linux }
     Assert-Pins $expected $first
+    foreach ($pair in $pairs) {
+        $local, $other = if ($IsWindows) { $pair.windowsSha256, $pair.linuxSha256 }
+            else { $pair.linuxSha256, $pair.windowsSha256 }
+        Assert-PinRejection { Assert-Pins $expected $first.Replace($local, $other) } 'Evidence pins differ'
+    }
+    Assert-PinRejection { Get-WindowsEvidence $linux $pairs[0..1] } 'Invalid archive pins'
+    Assert-PinRejection { Get-WindowsEvidence $linux @($pairs[0], $pairs[0], $pairs[2]) } 'Invalid archive pins'
+    $stale = $linux.Replace($pairs[0].linuxSha256, ('0' * 64))
+    Assert-PinRejection { Get-WindowsEvidence $stale $pairs } 'Invalid archive pins'
     $pins = $first | ConvertFrom-Json
     foreach ($digest in @($pins.workloads[0].scenarioPackage.sha256, $pins.workloads[1].scenarioRevision, $pins.workloads[0].executor.componentClosureDigest)) {
         $tampered = $expected.Replace($digest, ("0" * 64))
-        try { Assert-Pins $tampered $first }
-        catch {
-            if ($_.Exception.Message -like "Evidence pins differ*") { continue }
-            throw
-        }
-        throw "Accepted a tampered evidence digest."
+        Assert-PinRejection { Assert-Pins $tampered $first } 'Evidence pins differ'
     }
     $archive = Get-ChildItem -LiteralPath "$run/first/server" -Filter "*.plabpkg" -File
     & "$PSScriptRoot/Test-PackageRejections.ps1" -PackagePath $archive.FullName
