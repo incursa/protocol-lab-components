@@ -2,7 +2,9 @@
 param(
     [Parameter(Mandatory)][string]$PackagePath,
     [Parameter(Mandatory)][string]$AttestationPath,
-    [switch]$RequireParityEligible
+    [switch]$RequireParityEligible,
+    [string]$ExpectedAttestationSha256,
+    [switch]$PassThru
 )
 
 $ErrorActionPreference = 'Stop'
@@ -15,7 +17,19 @@ if (-not (Test-Path -LiteralPath $AttestationPath -PathType Leaf)) {
     throw "Package build attestation not found: $AttestationPath"
 }
 
-$attestation = Get-Content -LiteralPath $AttestationPath -Raw | ConvertFrom-Json
+$pinned = $PSBoundParameters.ContainsKey('ExpectedAttestationSha256')
+if ($pinned) {
+    # A trusted index pins the original sidecar. Never rebase its recorded paths.
+    $bytes = [IO.File]::ReadAllBytes((Get-Item -LiteralPath $AttestationPath).FullName)
+    if ($ExpectedAttestationSha256 -notmatch '\A[0-9a-fA-F]{64}\z' -or
+        [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)) -ne $ExpectedAttestationSha256) {
+        throw 'Attestation SHA-256 does not match the expected digest.'
+    }
+    $attestation = [Text.Encoding]::UTF8.GetString($bytes).TrimStart([char]0xfeff) | ConvertFrom-Json
+}
+else {
+    $attestation = Get-Content -LiteralPath $AttestationPath -Raw | ConvertFrom-Json
+}
 if ($attestation.schemaVersion -ne 'protocol-lab.package-build-attestation.v1') {
     throw "Unsupported package build attestation schema '$($attestation.schemaVersion)'."
 }
@@ -47,9 +61,29 @@ if ($attestation.package.sha256 -isnot [string] -or $attestation.package.sha256 
 }
 
 $actualPackagePath = [System.IO.Path]::GetFullPath((Resolve-Path -LiteralPath $PackagePath).Path)
-$recordedPackagePath = [System.IO.Path]::GetFullPath([string]$attestation.package.materializationPath)
-if (-not [string]::Equals($actualPackagePath, $recordedPackagePath, [System.StringComparison]::OrdinalIgnoreCase)) {
-    throw "Package materialization path does not match the attestation."
+if ($pinned) {
+    $name = (Get-Item -LiteralPath $actualPackagePath).Name
+    $recordedName = ([string]$attestation.package.materializationPath -split '[\\/]')[-1]
+    $recordedSidecar = ([string]$attestation.package.buildAttestationPath -split '[\\/]')[-1]
+    if ($name -cne $recordedName -or $recordedSidecar -cne "$name.build-attestation.json" -or
+        (Get-Item -LiteralPath $AttestationPath).Name -cne $recordedSidecar) {
+        throw 'Package or attestation leaf name differs from the pinned build.'
+    }
+    $package = $attestation.package
+    if ($package.immutableIdentity -cne "$($package.packageId)@$($package.packageVersion)#$($package.sha256)") {
+        throw 'Invalid immutable package identity.'
+    }
+    if ($attestation.parityEligible -isnot [bool] -or !$attestation.parityEligible -or
+        $attestation.source.workingTreeClean -isnot [bool] -or !$attestation.source.workingTreeClean -or
+        $attestation.source.dirtyState -cne 'clean') {
+        throw 'A relocated package requires a clean, parity-eligible build.'
+    }
+}
+else {
+    $recordedPackagePath = [System.IO.Path]::GetFullPath([string]$attestation.package.materializationPath)
+    if (-not [string]::Equals($actualPackagePath, $recordedPackagePath, [System.StringComparison]::OrdinalIgnoreCase)) {
+        throw "Package materialization path does not match the attestation."
+    }
 }
 
 $actualHash = (Get-FileHash -LiteralPath $actualPackagePath -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -62,6 +96,13 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $archive = [System.IO.Compression.ZipFile]::OpenRead($actualPackagePath)
 try {
     Assert-PackageArchivePaths $archive
+    if ($pinned) {
+        $reader = [IO.StreamReader]::new($archive.GetEntry('protocol-lab-package.json').Open())
+        try { $public = $reader.ReadToEnd() | ConvertFrom-Json } finally { $reader.Dispose() }
+        if ($public.packageId -cne $package.packageId -or $public.packageVersion -cne $package.packageVersion) {
+            throw 'Native package identity differs from its attestation.'
+        }
+    }
     $entry = $archive.Entries | Where-Object FullName -eq 'package-build-provenance.json' | Select-Object -First 1
     if ($null -eq $entry) {
         throw 'Package does not contain package-build-provenance.json.'
@@ -75,8 +116,8 @@ try {
             [string]$embedded.source.dirtyState -ne [string]$attestation.source.dirtyState -or
             [string]$embedded.build.configuration -ne [string]$attestation.build.configuration -or
             [string]$embedded.build.runtimeIdentifier -ne [string]$attestation.build.runtimeIdentifier -or
-            [string]$embedded.package.packageId -ne [string]$attestation.package.packageId -or
-            [string]$embedded.package.packageVersion -ne [string]$attestation.package.packageVersion) {
+            [string]$embedded.package.packageId -cne [string]$attestation.package.packageId -or
+            [string]$embedded.package.packageVersion -cne [string]$attestation.package.packageVersion) {
             throw 'Embedded package build provenance does not match the external build attestation.'
         }
     }
@@ -89,8 +130,8 @@ try {
         }
         if ([string]$embedded.build.configuration -ne [string]$attestation.build.configuration -or
             [string]$embedded.build.runtimeIdentifier -ne [string]$attestation.build.runtimeIdentifier -or
-            [string]$embedded.package.packageId -ne [string]$attestation.package.packageId -or
-            [string]$embedded.package.packageVersion -ne [string]$attestation.package.packageVersion) {
+            [string]$embedded.package.packageId -cne [string]$attestation.package.packageId -or
+            [string]$embedded.package.packageVersion -cne [string]$attestation.package.packageVersion) {
             throw 'Embedded component package identity does not match the external build attestation.'
         }
     }
@@ -130,3 +171,4 @@ if ($RequireParityEligible -and $attestation.parityEligible -ne $true) {
 }
 
 Write-Host "Validated package build attestation for $($attestation.package.packageId) $($attestation.package.packageVersion) ($actualHash)."
+if ($PassThru) { return $attestation }
