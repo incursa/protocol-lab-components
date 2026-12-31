@@ -12,6 +12,30 @@ The executor does not start the target server. A controller or local operator mu
 - Tool: h3spec `v0.1.13`
 - Default wrapper image: `ubuntu:24.04`
 
+## Targets and certificate validation
+
+Both wrappers default to `localhost:4433`. h3spec uses the host for TLS SNI, so prefer
+`localhost` over an IP literal. Explicit IP targets remain supported as inputs.
+PowerShell with `-AcquireH3Spec` routes loopback through the Docker host alias.
+
+For self-signed development certificates, the wrappers add `--no-validate` for
+`localhost`, `127.0.0.1`, and `::1` (also accepted as `[::1]`). Other hosts
+use strict validation by default.
+
+| Validation | Bash | PowerShell |
+| --- | --- | --- |
+| Require a trusted certificate | `--validate` or `H3SPEC_NO_VALIDATE=false` | `-NoValidateCertificate:$false` |
+| Skip certificate checks | `--no-validate` or `H3SPEC_NO_VALIDATE=true` | `-NoValidateCertificate` |
+
+Bash accepts `--host` and `--port` over `H3SPEC_HOST` and `H3SPEC_PORT`.
+A positional URL overrides `PLAB_TARGET_BASE_URL`, and either URL supplies both
+host and port. Validation flags override the environment. Use
+`H3SPEC_PLAN_ONLY=true` or `--plan-only` to inspect the command without running h3spec.
+
+```bash
+H3SPEC_PLAN_ONLY=true bash ./executors/h3spec-http3-qpack/execute.sh --validate https://localhost:8443
+```
+
 ## Local Commands
 
 Validate component manifests from the repository root:
@@ -24,6 +48,7 @@ Run a package-local plan-only smoke:
 
 ```powershell
 pwsh ./executors/h3spec-http3-qpack/execute.ps1 -PlanOnly
+pwsh -NoProfile -File ./scripts/Test-H3SpecTargets.ps1
 ```
 
 Acquire h3spec into the component-local artifact cache:
@@ -35,27 +60,27 @@ pwsh ./executors/h3spec-http3-qpack/Install-H3SpecTool.ps1
 Run against a live local HTTP/3 server:
 
 ```powershell
-pwsh ./executors/h3spec-http3-qpack/execute.ps1 -Mode full -AcquireH3Spec -NoValidateCertificate -HostName 127.0.0.1 -Port 4433
+pwsh ./executors/h3spec-http3-qpack/execute.ps1 -Mode full -AcquireH3Spec -HostName localhost -Port 4433
 ```
 
 Run a focused HTTP/3 subset:
 
 ```powershell
-pwsh ./executors/h3spec-http3-qpack/execute.ps1 -Mode focused -Match "HTTP/3 4.1" -AcquireH3Spec -NoValidateCertificate -HostName 127.0.0.1 -Port 4433
+pwsh ./executors/h3spec-http3-qpack/execute.ps1 -Mode focused -Match "HTTP/3 4.1" -AcquireH3Spec -HostName localhost -Port 4433
 ```
 
 Run the QPACK-focused subset:
 
 ```powershell
-pwsh ./executors/h3spec-http3-qpack/execute.ps1 -Mode qpack -AcquireH3Spec -NoValidateCertificate -HostName 127.0.0.1 -Port 4433
+pwsh ./executors/h3spec-http3-qpack/execute.ps1 -Mode qpack -AcquireH3Spec -HostName localhost -Port 4433
 ```
 
 The bash wrapper accepts equivalent flags:
 
 ```bash
-./executors/h3spec-http3-qpack/execute.sh --mode full --acquire-h3spec --no-validate --host 127.0.0.1 --port 4433
-./executors/h3spec-http3-qpack/execute.sh --mode focused --match "HTTP/3 4.1" --acquire-h3spec --no-validate --host 127.0.0.1 --port 4433
-./executors/h3spec-http3-qpack/execute.sh --mode qpack --acquire-h3spec --no-validate --host 127.0.0.1 --port 4433
+bash ./executors/h3spec-http3-qpack/execute.sh --mode full --acquire-h3spec --host localhost --port 4433
+bash ./executors/h3spec-http3-qpack/execute.sh --mode focused --match "HTTP/3 4.1" --acquire-h3spec --host localhost --port 4433
+bash ./executors/h3spec-http3-qpack/execute.sh --mode qpack --acquire-h3spec --host localhost --port 4433
 ```
 
 Build the package artifact:

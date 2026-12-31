@@ -63,9 +63,9 @@
   "commands": {
     "planOnly": "pwsh ./execute.ps1 -PlanOnly",
     "acquireTool": "pwsh ./Install-H3SpecTool.ps1",
-    "liveFullRun": "pwsh ./execute.ps1 -Mode full -AcquireH3Spec -NoValidateCertificate -HostName 127.0.0.1 -Port 4433",
-    "liveFocusedRun": "pwsh ./execute.ps1 -Mode focused -Match \"HTTP/3\" -AcquireH3Spec -NoValidateCertificate -HostName 127.0.0.1 -Port 4433",
-    "liveQpackRun": "pwsh ./execute.ps1 -Mode qpack -AcquireH3Spec -NoValidateCertificate -HostName 127.0.0.1 -Port 4433"
+    "liveFullRun": "pwsh ./execute.ps1 -Mode full -AcquireH3Spec -HostName localhost -Port 4433",
+    "liveFocusedRun": "pwsh ./execute.ps1 -Mode focused -Match \"HTTP/3\" -AcquireH3Spec -HostName localhost -Port 4433",
+    "liveQpackRun": "pwsh ./execute.ps1 -Mode qpack -AcquireH3Spec -HostName localhost -Port 4433"
   },
   "knownLimitations": [
     "Executor-only package; it does not start or own the target HTTP/3 server lifecycle.",

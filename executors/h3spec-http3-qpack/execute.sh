@@ -2,13 +2,12 @@
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-host_name="${H3SPEC_HOST:-127.0.0.1}"
+host_name="${H3SPEC_HOST:-localhost}"
 port="${H3SPEC_PORT:-4433}"
 h3spec_executable="${H3SPEC_EXECUTABLE:-h3spec}"
 timeout_ms="${H3SPEC_TIMEOUT_MS:-5000}"
 output_root="${H3SPEC_OUTPUT_ROOT:-artifacts/h3spec-http3-qpack}"
 target_url="${PLAB_TARGET_BASE_URL:-}"
-target_scheme=""
 plan_only="${H3SPEC_PLAN_ONLY:-false}"
 mode="${H3SPEC_MODE:-focused}"
 match_values=()
@@ -17,7 +16,7 @@ if [[ -n "${H3SPEC_MATCH:-}" ]]; then
   match_values=(${H3SPEC_MATCH})
 fi
 skip_values=(${H3SPEC_SKIP:-})
-no_validate="${H3SPEC_NO_VALIDATE:-false}"
+no_validate="${H3SPEC_NO_VALIDATE:-}"
 acquire_h3spec="${H3SPEC_ACQUIRE:-false}"
 fail_on_h3spec_failures="${H3SPEC_FAIL_ON_FAILURES:-false}"
 h3spec_version="${H3SPEC_VERSION:-v0.1.13}"
@@ -34,6 +33,7 @@ while [[ "$#" -gt 0 ]]; do
     --match) match_values+=("$2"); shift 2 ;;
     --skip) skip_values+=("$2"); shift 2 ;;
     --no-validate) no_validate="true"; shift ;;
+    --validate) no_validate="false"; shift ;;
     --plan-only) plan_only="true"; shift ;;
     --acquire-h3spec) acquire_h3spec="true"; shift ;;
     --h3spec-version) h3spec_version="$2"; shift 2 ;;
@@ -49,24 +49,25 @@ import sys
 from urllib.parse import urlparse
 
 uri = urlparse(sys.argv[1])
-host = uri.hostname or "127.0.0.1"
+host = uri.hostname or "localhost"
 port = uri.port or (443 if uri.scheme == "https" else 80)
-print(f"{host}\n{port}\n{uri.scheme}")
+print(f"{host}\n{port}")
 PY
   )"
   host_name="$(printf '%s\n' "$parsed_target" | sed -n '1p')"
   port="$(printf '%s\n' "$parsed_target" | sed -n '2p')"
-  target_scheme="$(printf '%s\n' "$parsed_target" | sed -n '3p')"
+fi
+
+if [[ "$host_name" == "[::1]" ]]; then
+  host_name="::1"
 fi
 
 auto_no_validate="false"
-if [[ "$no_validate" != "true" && "$target_scheme" == "https" ]]; then
+if [[ -z "$no_validate" ]]; then
   case "$host_name" in
-    127.0.0.1|localhost|::1)
-      no_validate="true"
-      auto_no_validate="true"
-      ;;
+    localhost|127.0.0.1|::1) auto_no_validate="true" ;;
   esac
+  no_validate="$auto_no_validate"
 fi
 
 if [[ "$mode" == "full" ]]; then
@@ -137,7 +138,7 @@ payload = {
     "executable": executable,
     "prefixArguments": [],
     "wrapperImage": "ubuntu:24.04",
-    "recommendedHostName": "127.0.0.1",
+    "recommendedHostName": "localhost",
 }
 with open(path, "w", encoding="utf-8") as handle:
     json.dump(payload, handle, indent=2)
