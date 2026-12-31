@@ -44,9 +44,16 @@ dotnet publish $project `
     --runtime $RuntimeIdentifier `
     --self-contained true `
     -p:PublishSingleFile=true `
+    -p:Deterministic=true `
+    -p:IncludeSourceRevisionInInformationalVersion=false `
     -p:EnableCompressionInSingleFile=true `
     -p:PublishTrimmed=false `
+    -p:DebugType=None `
+    -p:DebugSymbols=false `
     --output $publishRoot
+if ($LASTEXITCODE -ne 0) {
+    throw "Kestrel HTTP/1 publish failed with exit code $LASTEXITCODE."
+}
 
 $executableName = if ($RuntimeIdentifier.StartsWith('win-', [System.StringComparison]::OrdinalIgnoreCase)) {
     'kestrel-http1.exe'
