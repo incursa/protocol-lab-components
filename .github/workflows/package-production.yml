@@ -123,6 +123,13 @@ jobs:
         shell: pwsh
         run: ./scripts/package/Build-AllProtocolLabComponentPackages.ps1 -ImportedPackageBuildKey 'implementations/rustls-tls13|win-x64'
 
+      - name: Verify platform views and relocated build attestations
+        shell: pwsh
+        run: |
+          ./scripts/package/Test-ProtocolLabPlatformViews.ps1 `
+            -IndexPath artifacts/packages/package-index.json `
+            -OutputRoot artifacts/platform-views
+
       - name: Upload package production artifacts
         uses: actions/upload-artifact@v7
         with:

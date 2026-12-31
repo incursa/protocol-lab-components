@@ -1,0 +1,7 @@
+{
+  "schemaVersion": "protocol-lab.release-intent.v1",
+  "id": "component-platform-views",
+  "classification": "no-release",
+  "components": [],
+  "reason": "Platform views select existing immutable build outputs for validation. They authorize no component releases and change no native payloads or versions."
+}

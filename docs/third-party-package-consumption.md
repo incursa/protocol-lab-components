@@ -177,6 +177,12 @@ is intentionally manual and dry-run by default; publishing also requires a
 reviewed release intent. The workflow is
 [`.github/workflows/release.yml`](../.github/workflows/release.yml).
 
+## Choose a platform or verify a relocated build
+
+Use [platform views](platform-views.md) to select the matching archives
+from a full build and verify downloaded packages against their original
+attestation digests.
+
 ## What this does not prove
 
 Package validation proves package shape, provenance, and declared inventory. It
