@@ -173,11 +173,11 @@ required by default. `-AllowDirtySource` exists only for diagnostic iteration;
 such attestations set `parityEligible=false` and cannot support source/package
 parity or publication.
 
-The same source and build identity is embedded as
-`package-build-provenance.json` inside the package so a worker can carry the
-source lineage into materialization and parity evidence. The external
-attestation adds the artifact SHA-256 and local materialization path, which
-cannot be embedded without creating a self-referential hash.
+The embedded `package-build-provenance.json` records the component ID, source
+tree, build recipe and closure digests, build configuration, runtime and
+package identity. The external attestation binds those inputs to the checkout,
+artifact SHA-256 and original materialization path. Keep the attestation
+beside the artifact. An archive alone cannot establish checkout parity.
 
 Validate a retained artifact and its attestation with:
 
@@ -188,11 +188,9 @@ pwsh ./scripts/package/Test-ProtocolLabPackageBuildAttestation.ps1 `
   -RequireParityEligible
 ```
 
-The shared builder writes archive entries in stable ordinal order, uses a fixed
-ZIP timestamp and encoding, and bases embedded provenance time on the source
-commit. For the same clean commit, configuration, runtime identifier, and
-recorded toolchain, rebuilding produces byte-identical package bytes. Verify
-that invariant, including the same-root immutable no-op, with:
+The shared builder writes entries in stable ordinal order with a fixed ZIP
+timestamp and encoding. Check the archive builder and its immutable same-root
+rebuild behavior with the following command.
 
 ```powershell
 pwsh ./scripts/package/Test-ProtocolLabPackageReproducibility.ps1 `
@@ -201,8 +199,29 @@ pwsh ./scripts/package/Test-ProtocolLabPackageReproducibility.ps1 `
   -RuntimeIdentifier win-x64
 ```
 
-The external attestation timestamp is intentionally not embedded in the archive
-and therefore does not affect package SHA-256.
+A stable ZIP layout still requires a reproducible payload. For compiled
+components, build on two clean workers with matching toolchains. Retain each
+worker's `package-index.json`, archives and sidecars together in a separate
+directory. Compare all indexed variants of each selected package.
+
+```powershell
+./scripts/package/Compare-ProtocolLabPackageBuilds.ps1 `
+  -ReferenceRoot ./artifacts/first -CandidateRoot ./artifacts/second `
+  -PackageId org.protocol-lab.components.implementation.rustls-tls13
+```
+
+Omit `-PackageId` to compare complete indexes. The check requires matching
+ID, version, runtime, file name and bytes for every selected variant. It
+verifies each archive and sidecar against its own index, then checks the
+embedded component provenance against the sidecar. Checkout revisions,
+observation times and materialization paths can differ between builds.
+A match establishes equal bytes for the compared inputs. Use the original
+attestation check on each worker for source parity.
+
+For GNU Windows binaries, omit the PE link timestamp. OpenSSL source builds
+set a nonzero `SOURCE_DATE_EPOCH` for the embedded build date. The raw
+aioquic builder scopes `PYTHONHASHSEED` to the packaging command so the
+running peer uses normal Python randomization.
 
 ## Versioning Policy
 

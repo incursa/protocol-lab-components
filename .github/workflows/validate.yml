@@ -30,6 +30,10 @@ jobs:
         shell: pwsh
         run: ./scripts/package/Test-ProtocolLabScenarioPackages.ps1
 
+      - name: Compare independent archive builds and reject changed payloads
+        shell: pwsh
+        run: ./scripts/package/Test-ProtocolLabPackageBuildComparison.ps1 -OutputRoot (Join-Path $env:RUNNER_TEMP 'build-comparison')
+
   manifests:
     runs-on: ubuntu-latest
     steps:
