@@ -12,6 +12,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
+. (Join-Path $PSScriptRoot 'PackagePaths.ps1')
 
 function Get-RelativePath {
     param(
@@ -172,9 +173,7 @@ function Get-PackageArtifactInspection {
         $publicManifest = Read-ZipJsonEntry -Archive $zip -EntryName 'protocol-lab-package.json'
         $internalManifest = Read-ZipJsonEntry -Archive $zip -EntryName 'protocol-lab.internal.json'
 
-        if ($publicManifest.schemaVersion -ne 'protocol-lab-package-v2') {
-            throw "$($Artifact.Name): protocol-lab-package.json has schemaVersion '$($publicManifest.schemaVersion)'."
-        }
+        $domain = Get-ProtocolLabPackageDomain $publicManifest
 
         if ($internalManifest.schemaVersion -ne 'protocol-lab-internal-execution-v1') {
             throw "$($Artifact.Name): protocol-lab.internal.json has schemaVersion '$($internalManifest.schemaVersion)'."
@@ -191,6 +190,8 @@ function Get-PackageArtifactInspection {
         return [ordered]@{
             packageId = [string]$publicManifest.packageId
             packageVersion = [string]$publicManifest.packageVersion
+            manifestSchemaVersion = [string]$publicManifest.schemaVersion
+            domain = $domain
             kind = [string]$publicManifest.kind
             displayName = [string]$publicManifest.displayName
             artifactName = $Artifact.Name

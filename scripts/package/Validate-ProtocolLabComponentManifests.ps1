@@ -68,6 +68,7 @@ foreach ($file in $internalManifestFiles) {
 
 $publicAllowedProperties = @(
     'schemaVersion',
+    'domain',
     'packageId',
     'packageVersion',
     'kind',
@@ -103,8 +104,8 @@ foreach ($file in $publicManifestFiles) {
     }
 
     foreach ($propertyName in $manifest.PSObject.Properties.Name) {
-        if ($propertyName -notin $publicAllowedProperties) {
-            $errors.Add("$($file.FullName): property '$propertyName' is not part of the public protocol-lab-package-v2 manifest.")
+        if ($propertyName -cnotin $publicAllowedProperties) {
+            $errors.Add("$($file.FullName): property '$propertyName' is not part of the public package manifest.")
         }
     }
 
@@ -120,9 +121,8 @@ foreach ($file in $publicManifestFiles) {
         }
     }
 
-    if ($manifest.schemaVersion -and $manifest.schemaVersion -ne 'protocol-lab-package-v2') {
-        $errors.Add("$($file.FullName): schemaVersion must be 'protocol-lab-package-v2'.")
-    }
+    try { $null = Get-ProtocolLabPackageDomain $manifest }
+    catch { $errors.Add("$($file.FullName): $($_.Exception.Message)") }
 
     if ($manifest.packageId -and -not (Test-Token -Value ([string]$manifest.packageId))) {
         $errors.Add("$($file.FullName): packageId '$($manifest.packageId)' is not a valid package token.")
@@ -196,10 +196,6 @@ foreach ($file in $publicManifestFiles) {
                     $componentIds[$providedId] = $file.FullName
                 }
 
-                if (-not (Test-StringArray -Value $provided.protocols)) {
-                    $errors.Add("$($file.FullName): provided implementation '$providedId' must declare one or more protocols.")
-                }
-
                 if (-not (Test-StringArray -Value $provided.scenarios)) {
                     $errors.Add("$($file.FullName): provided implementation '$providedId' must declare one or more scenario IDs.")
                 }
@@ -227,10 +223,6 @@ foreach ($file in $publicManifestFiles) {
                     $componentIds[$providedId] = $file.FullName
                 }
 
-                if (-not (Test-StringArray -Value $provided.protocols)) {
-                    $errors.Add("$($file.FullName): provided test executor '$providedId' must declare one or more protocols.")
-                }
-
                 if (-not (Test-StringArray -Value $provided.scenarios)) {
                     $errors.Add("$($file.FullName): provided test executor '$providedId' must declare one or more scenario IDs.")
                 }
@@ -255,7 +247,7 @@ foreach ($file in $publicManifestFiles) {
             $errors.Add("$($file.FullName): scenario-pack packages must declare providedScenarios or providedSuites.")
         }
 
-        foreach ($provided in @($manifest.providedScenarios)) {
+        foreach ($provided in $manifest.providedScenarios) {
             $providedId = [string]$provided.scenarioId
             Test-AllowedProperties `
                 -Value $provided `
@@ -264,10 +256,6 @@ foreach ($file in $publicManifestFiles) {
 
             if (-not (Test-Token -Value $providedId)) {
                 $errors.Add("$($file.FullName): providedScenarios entry is missing a valid scenarioId.")
-            }
-
-            if (-not (Test-StringArray -Value $provided.protocols)) {
-                $errors.Add("$($file.FullName): provided scenario '$providedId' must declare one or more protocols.")
             }
         }
 
@@ -281,10 +269,6 @@ foreach ($file in $publicManifestFiles) {
 
             if (-not (Test-Token -Value $providedId)) {
                 $errors.Add("$($file.FullName): providedSuites entry is missing a valid suiteId.")
-            }
-
-            if ($provided.PSObject.Properties.Name.Contains('protocols') -and -not (Test-StringArray -Value $provided.protocols)) {
-                $errors.Add("$($file.FullName): provided suite '$providedId' protocols must contain one or more protocol IDs when declared.")
             }
 
             if ($provided.PSObject.Properties.Name.Contains('testExecutors') -and -not (Test-StringArray -Value $provided.testExecutors)) {
@@ -347,6 +331,7 @@ foreach ($file in $publicManifestFiles) {
 }
 
 $internalPublicFields = @(
+    'domain',
     'packageId',
     'packageVersion',
     'kind',

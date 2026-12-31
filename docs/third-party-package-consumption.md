@@ -58,6 +58,33 @@ Success produces one `.plabpkg`, its matching build attestation, and a final
 dirty-source packages are diagnostic-only and intentionally fail the parity
 gate.
 
+## Create a portable envelope
+
+To carry the verified local build in a NuGet-compatible file, run this after
+the source verification steps above.
+
+```powershell
+$envelope = ./scripts/package/Build-ProtocolLabPortablePackage.ps1 -PackagePath $package.FullName
+$envelope | Format-List Path, Domain, NativeSha256, EnvelopeSha256
+```
+
+The writer checks the adjacent build attestation and leaves it outside the
+envelope. It places the original bytes at `tools/package.plabpkg` alongside
+the nuspec, content types and package relationship. The envelope has no build
+assets or dependencies. Keep the native ID, version and SHA-256 for run plans.
+The envelope ID and version can include digest substitutions when NuGet would
+change or reject a key. The writer refuses to overwrite different bytes at
+the same destination. Use separate output directories for distinct builds
+that share a native ID and version. The default parity check requires a clean
+build. Use `-AllowDirtySource` only for local diagnostics.
+
+A v2 manifest implies `networking` and omits `domain`. A v3 manifest declares a
+domain token. Non-network entries repeat the domain in their entry manifests
+and may omit protocols. Networking entries require at least one protocol.
+Declare the matching package schema in the component graph before adopting a
+new version. The writer checks package metadata and archive paths. A consumer
+must still validate the entry declarations and compatibility before execution.
+
 ## Obtain and verify a released package
 
 Download the `.plabpkg`, its matching `.plabpkg.build-attestation.json`, and
@@ -91,7 +118,7 @@ claimed as source/package parity. Dirty-source builds are diagnostic-only.
 Every ProtocolLab package must contain these root entries:
 
 ```text
-protocol-lab-package.json       public package v2 manifest
+protocol-lab-package.json       public package v2 or v3 manifest
 protocol-lab.internal.json      execution-only manifest
 package-build-provenance.json  dependency-closure provenance
 ```

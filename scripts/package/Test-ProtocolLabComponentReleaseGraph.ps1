@@ -30,6 +30,13 @@ foreach ($component in @($graph.components)) {
     $manifestPath = Join-Path $Root (Join-Path $component.packageRoot 'protocol-lab-package.json')
     if (-not (Test-Path -LiteralPath $manifestPath)) { $errors.Add("Component '$($component.id)' manifest does not exist: $manifestPath"); continue }
     $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+    $pins = @($component.inputs.contracts | Where-Object {
+        $_.repository -ceq 'protocol-lab' -and $_.id -clike 'protocol-lab-package-*'
+    })
+    if ($pins.Count -ne 1 -or $pins[0].id -cne $manifest.schemaVersion -or
+        "protocol-lab-package-$($pins[0].version)" -cne $manifest.schemaVersion) {
+        $errors.Add("Component '$($component.id)' package contract pin must match its manifest schemaVersion.")
+    }
     if ($manifest.packageId -ne $component.packageId) { $errors.Add("Component '$($component.id)' graph packageId does not match manifest.") }
     if (-not (Test-Path -LiteralPath (Join-Path $Root $component.build.script))) { $errors.Add("Component '$($component.id)' build script does not exist: $($component.build.script)") }
     foreach ($group in @('payload', 'buildRecipe', 'fixtures')) {

@@ -40,6 +40,10 @@ jobs:
         shell: pwsh
         run: ./scripts/package/Validate-ProtocolLabComponentManifests.ps1
 
+      - name: Check native and portable package compatibility
+        shell: pwsh
+        run: ./scripts/package/Test-ProtocolLabPortablePackage.ps1
+
       - name: Check h3spec target and certificate validation defaults
         shell: pwsh
         run: ./scripts/Test-H3SpecTargets.ps1
