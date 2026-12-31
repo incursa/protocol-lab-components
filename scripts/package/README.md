@@ -129,11 +129,22 @@ scenario, OpenSSL executor, and independent OpenSSL target packages. The smoke
 requires an actual `SSL_key_update(SSL_KEY_UPDATE_NOT_REQUESTED)` event,
 bilateral message-callback observation, exact post-update payload proof,
 Protocol Execution Result v2 schema conformance, explicit unsupported outcomes,
-and no traffic-secret publication:
+and no traffic-secret publication.
+
+Pass `-PublicRoot` or set `PROTOCOL_LAB_ROOT` to a public contract checkout
+containing the commit from the scenario pack's authority lock. Use Python
+with `jsonschema` and `rfc3339-validator`. Each run uses a new evidence
+directory under `artifacts/`. To keep a specific path, provide an unused
+`-ArtifactRoot` in that directory.
 
 ```powershell
-pwsh ./scripts/package/Test-OpenSslTls13KeyUpdateThreePackageSmoke.ps1
+pwsh ./scripts/package/Test-OpenSslTls13KeyUpdateThreePackageSmoke.ps1 -PackageRoot ./artifacts/packages
 ```
+
+Package production also runs the extracted Linux executables in an isolated
+loopback container. The result must match the ID, version and SHA-256 of
+each selected archive. A missing package version, an invalid digest, an
+unsupported scenario and an unknown scenario each have distinct checks.
 
 Exercise all six authority-locked HTTP/2 RFC 8441 identities with the
 extracted scenario, raw Go HTTP/2 executor, and independent Kestrel target.

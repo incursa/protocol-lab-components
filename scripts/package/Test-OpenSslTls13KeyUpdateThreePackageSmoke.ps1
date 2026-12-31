@@ -2,7 +2,7 @@
 param(
     [ValidateSet('win-x64','linux-x64')][string]$RuntimeIdentifier='win-x64',
     [string]$PackageRoot=(Join-Path (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path 'artifacts/tls-key-update-packages'),
-    [string]$ArtifactRoot=(Join-Path (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path 'artifacts/tls-key-update-extracted-smoke'),
+    [string]$ArtifactRoot,
     [string]$PublicRoot=$env:PROTOCOL_LAB_ROOT,
     [string]$LinuxImage='alpine@sha256:4b7ce07002c69e8f3d704a9c5d6fd3053be500b7f1c69fc0d80990c2ad8dd412'
 )
@@ -10,8 +10,17 @@ param(
 $ErrorActionPreference='Stop'
 if (-not $PublicRoot) { throw "Set PROTOCOL_LAB_ROOT or pass -PublicRoot for the public contract checkout." }
 $repoRoot=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
-$PackageRoot=[IO.Path]::GetFullPath($PackageRoot);$ArtifactRoot=[IO.Path]::GetFullPath($ArtifactRoot)
-if(-not$ArtifactRoot.StartsWith([IO.Path]::GetFullPath((Join-Path $repoRoot artifacts)),[StringComparison]::OrdinalIgnoreCase)){throw 'KeyUpdate smoke artifacts must remain under this worktree artifacts directory.'}
+$PackageRoot = [IO.Path]::GetFullPath($PackageRoot)
+$outputBase = Join-Path $repoRoot 'artifacts'
+if (-not $ArtifactRoot) {
+    $ArtifactRoot = Join-Path $outputBase "tls-key-update-extracted-smoke-$([guid]::NewGuid().ToString('N'))"
+}
+$ArtifactRoot = [IO.Path]::GetFullPath($ArtifactRoot)
+$relative = [IO.Path]::GetRelativePath($outputBase, $ArtifactRoot)
+if ([IO.Path]::IsPathRooted($relative) -or $relative -match '^\.\.?([\\/]|$)') {
+    throw 'KeyUpdate smoke artifacts must remain under this worktree artifacts directory.'
+}
+if (Test-Path -LiteralPath $ArtifactRoot) { throw 'Use a new KeyUpdate smoke directory to keep prior evidence intact.' }
 
 function Resolve-OnePackage([string]$Pattern){$matches=@(Get-ChildItem -LiteralPath $PackageRoot -Filter $Pattern -File);if($matches.Count-ne1){throw "Expected one package matching $Pattern, observed $($matches.Count)."};$matches[0]}
 function Expand-Package([IO.FileInfo]$Archive,[string]$Destination){New-Item -ItemType Directory -Force $Destination|Out-Null;[IO.Compression.ZipFile]::ExtractToDirectory($Archive.FullName,$Destination);$manifest=Get-Content (Join-Path $Destination protocol-lab-package.json)-Raw|ConvertFrom-Json;if($manifest.schemaVersion-ne'protocol-lab-package-v2'){throw "$($Archive.Name) is not package-v2."};$manifest}
@@ -25,8 +34,10 @@ function Set-CommonEnvironment([string]$EvidenceRoot,[string]$ScenarioHash,[stri
     $env:PLAB_RUN_PLAN_SHA256='edfd29de78f98f6873975db194321e08776d5ed58b52b6e26b15db249678b196';$env:PLAB_SCENARIO_PACKAGE_SHA256=$ScenarioHash;$env:PLAB_EXECUTOR_PACKAGE_SHA256=$ExecutorHash;$env:PLAB_IMPLEMENTATION_PACKAGE_SHA256=$TargetHash
 }
 
-if(Test-Path $ArtifactRoot){Remove-Item -LiteralPath $ArtifactRoot -Recurse -Force}
-New-Item -ItemType Directory -Force $ArtifactRoot|Out-Null
+New-Item -ItemType Directory -Path $ArtifactRoot | Out-Null
+$negativeRoot = Join-Path $ArtifactRoot 'negative'
+New-Item -ItemType Directory -Path $negativeRoot | Out-Null
+$unsupported=@('tls.handshake.full','tls.handshake.resumed','tls.handshake.full.tls12','tls.handshake.full.chacha20','tls.handshake.mutual-auth','tls.early-data.accepted','tls.early-data.rejected','tls.record.coverage','tls.record.throughput')
 $scenarioArchive=Resolve-OnePackage 'org.protocol-lab.components.scenario.tls13-handshake-performance.0.2.2.plabpkg'
 $executorArchive=Resolve-OnePackage "org.protocol-lab.components.executor.openssl-tls13-key-update-executor.0.1.1.$RuntimeIdentifier.plabpkg"
 $targetArchive=Resolve-OnePackage "org.protocol-lab.components.implementation.openssl-tls13-key-update.0.1.1.$RuntimeIdentifier.plabpkg"
@@ -55,26 +66,50 @@ if($RuntimeIdentifier-eq'win-x64'){
 }else{
     $mountTarget=$targetRoot.Replace('\','/');$mountExecutor=$executorRoot.Replace('\','/');$mountEvidence=$cellRoot.Replace('\','/')
     $command=@'
+cp /target/bin/linux-x64/openssl-tls13-key-update /tmp/target || exit 1
+cp /executor/bin/linux-x64/openssl-tls13-key-update-executor /tmp/executor || exit 1
+chmod +x /tmp/target /tmp/executor || exit 1
 export PLAB_LISTEN_ADDRESS=127.0.0.1:18460 PLAB_SCENARIO_ID=tls.key-update.diagnostic PLAB_TLS_CERT_FILE=/target/certs/leaf.pem PLAB_TLS_KEY_FILE=/target/certs/leaf-key.pem
-/target/bin/linux-x64/openssl-tls13-key-update > /evidence/target.stdout.log 2> /evidence/target.stderr.log &
-pid=$!
-for i in $(seq 1 100); do grep -q '"eventName":"ready"' /evidence/target.stdout.log 2>/dev/null && break; sleep 0.05; done
 export PLAB_TARGET_BASE_URL=tls://127.0.0.1:18460 PLAB_ARTIFACT_DIR=/evidence PLAB_TLS_ROOT_CERTIFICATE_PATH=/executor/certs/root.pem
 export PLAB_EXECUTOR_ID=openssl-tls13-key-update-executor PLAB_EXECUTOR_VERSION=0.1.0 PLAB_LOAD_GENERATOR_ID=openssl-tls13-key-update-load PLAB_LOAD_GENERATOR_VERSION=0.1.0
 export PLAB_PROTOCOL=tls PLAB_PROTOCOL_VARIANT=tls1.3-key-update PLAB_LOAD_PROFILE_ID=tls-diagnostic PLAB_RUN_ID=local-key-update-linux-x64 PLAB_CELL_ID=local-key-update-linux-x64-cell
 export PLAB_RUN_PLAN_SHA256=edfd29de78f98f6873975db194321e08776d5ed58b52b6e26b15db249678b196 PLAB_SCENARIO_PACKAGE_SHA256={0} PLAB_EXECUTOR_PACKAGE_SHA256={1} PLAB_IMPLEMENTATION_PACKAGE_SHA256={2}
-/executor/bin/linux-x64/openssl-tls13-key-update-executor > /evidence/load.stdout.log 2> /evidence/load.stderr.log
+
+# Reject incomplete or malformed package selection before opening a socket.
+PLAB_EXECUTOR_PACKAGE_VERSION= timeout 5 /tmp/executor 2>/tmp/missing.log
+test $? -eq 2 && grep -q 'Each selected package requires' /tmp/missing.log || exit 1
+PLAB_SCENARIO_PACKAGE_SHA256=invalid timeout 5 /tmp/executor 2>/tmp/invalid.log
+test $? -eq 2 && grep -q 'Each selected package requires' /tmp/invalid.log || exit 1
+test ! -f /evidence/protocol-execution-result-v2.json || exit 1
+
+timeout 30 /tmp/target > /evidence/target.stdout.log 2> /evidence/target.stderr.log &
+pid=$!
+for i in $(seq 1 100); do grep -q '"eventName":"ready"' /evidence/target.stdout.log 2>/dev/null && break; sleep 0.05; done
+grep -q '"eventName":"ready"' /evidence/target.stdout.log || exit 1
+timeout 30 /tmp/executor > /evidence/load.stdout.log 2> /evidence/load.stderr.log
 code=$?
 wait $pid
 targetCode=$?
-test $code -eq 0 -a $targetCode -eq 0
+test $code -eq 0 && test $targetCode -eq 0 || exit 1
+
+for id in $PLAB_UNSUPPORTED_IDS; do
+    root="/negative/$id"
+    mkdir "$root" || exit 1
+    PLAB_SCENARIO_ID="$id" PLAB_ARTIFACT_DIR="$root" timeout 5 /tmp/executor
+    test $? -eq 3 || exit 1
+done
+mkdir /negative/unknown || exit 1
+PLAB_SCENARIO_ID=tls.key-update.unknown PLAB_ARTIFACT_DIR=/negative/unknown timeout 5 /tmp/executor 2>/tmp/unknown.log
+test $? -eq 2 && test ! -f /negative/unknown/unsupported.json
 '@ -f $scenarioHash,$executorHash,$targetHash
-    & docker run --rm `
+    $mountNegative = $negativeRoot.Replace('\','/')
+    & docker run --rm --network none `
+        -v "${mountNegative}:/negative" -e "PLAB_UNSUPPORTED_IDS=$($unsupported -join ' ')" `
         -e "PLAB_SCENARIO_PACKAGE_VERSION=$($scenarioManifest.packageVersion)" `
         -e "PLAB_EXECUTOR_PACKAGE_VERSION=$($executorManifest.packageVersion)" `
         -e "PLAB_IMPLEMENTATION_PACKAGE_VERSION=$($targetManifest.packageVersion)" `
         -v "${mountTarget}:/target:ro" -v "${mountExecutor}:/executor:ro" -v "${mountEvidence}:/evidence" $LinuxImage sh -lc $command
-    if($LASTEXITCODE-ne0){throw "Extracted Linux KeyUpdate smoke failed: $(Get-Content (Join-Path $cellRoot load.stderr.log)-Raw) $(Get-Content (Join-Path $cellRoot target.stderr.log)-Raw)"}
+    if ($LASTEXITCODE -ne 0) { throw "Extracted Linux KeyUpdate smoke failed with exit code $LASTEXITCODE." }
 }
 
 foreach($required in @('validation.json','protocol-proof.json','tls-negotiation.json','key-update-proof.json','payload-hash.json','result.json','tls-executor-result.json','protocol-execution-result-v2.json','executor-identity.json','load-generator-identity.json','load.stdout.log','load.stderr.log','target.stdout.log','target.stderr.log')){if(-not(Test-Path (Join-Path $cellRoot $required))){throw "Required KeyUpdate artifact missing: $required"}}
@@ -102,12 +137,41 @@ if($targetProof.keyUpdateMessagesReceived-ne1-or$targetProof.keyUpdateMessagesSe
 $schemaPath=Join-Path $ArtifactRoot 'protocol-execution-result.schema.json';$schemaText=git -C $PublicRoot show "$($authority.commit):schemas/measurement/v2/protocol-execution-result.schema.json";if($LASTEXITCODE-ne0-or[string]::IsNullOrWhiteSpace($schemaText)){throw 'Locked Protocol Execution Result v2 schema is unavailable.'};$schemaText|Set-Content -LiteralPath $schemaPath -Encoding utf8NoBOM;$v2Path=Join-Path $cellRoot protocol-execution-result-v2.json
 python -c "import json,jsonschema,sys; schema=json.load(open(sys.argv[1],encoding='utf-8')); value=json.load(open(sys.argv[2],encoding='utf-8')); jsonschema.Draft202012Validator(schema,format_checker=jsonschema.FormatChecker()).validate(value)" $schemaPath $v2Path
 if($LASTEXITCODE-ne0){throw 'Protocol Execution Result v2 schema validation failed.'}
-if((Get-ChildItem $cellRoot -File|Select-String -Pattern 'CLIENT_TRAFFIC_SECRET|SERVER_TRAFFIC_SECRET|CLIENT_HANDSHAKE_TRAFFIC_SECRET|SERVER_HANDSHAKE_TRAFFIC_SECRET' -SimpleMatch).Count-ne0){throw 'Traffic-secret material was published.'}
+$labels = 'CLIENT_TRAFFIC_SECRET', 'SERVER_TRAFFIC_SECRET', 'CLIENT_HANDSHAKE_TRAFFIC_SECRET', 'SERVER_HANDSHAKE_TRAFFIC_SECRET'
+if (Get-ChildItem -LiteralPath $cellRoot -File | Select-String -SimpleMatch -Pattern $labels -Quiet) {
+    throw 'Traffic-secret material was published.'
+}
 
-$unsupported=@('tls.handshake.full','tls.handshake.resumed','tls.handshake.full.tls12','tls.handshake.full.chacha20','tls.handshake.mutual-auth','tls.early-data.accepted','tls.early-data.rejected','tls.record.coverage','tls.record.throughput')
-if($RuntimeIdentifier-eq'win-x64'){
-    foreach($id in $unsupported){$root=Join-Path $ArtifactRoot ('unsupported-'+($id-replace'\.','-'));New-Item -ItemType Directory -Force $root|Out-Null;$env:PLAB_SCENARIO_ID=$id;$env:PLAB_ARTIFACT_DIR=$root;$run=Start-Process -FilePath (Join-Path $executorRoot 'bin/win-x64/openssl-tls13-key-update-executor.exe') -RedirectStandardOutput (Join-Path $root load.stdout.log) -RedirectStandardError (Join-Path $root load.stderr.log) -WindowStyle Hidden -Wait -PassThru;if($run.ExitCode-ne3){throw "$id did not exit unsupported."};$evidence=Get-Content (Join-Path $root unsupported.json)-Raw|ConvertFrom-Json;if($evidence.status-ne'unsupported'-or$evidence.scenarioId-ne$id){throw "$id unsupported evidence mismatch."}}
-    $unknownRoot=Join-Path $ArtifactRoot unknown;New-Item -ItemType Directory -Force $unknownRoot|Out-Null;$env:PLAB_SCENARIO_ID='tls.key-update.unknown';$env:PLAB_ARTIFACT_DIR=$unknownRoot;$unknown=Start-Process -FilePath (Join-Path $executorRoot 'bin/win-x64/openssl-tls13-key-update-executor.exe') -RedirectStandardOutput (Join-Path $unknownRoot load.stdout.log) -RedirectStandardError (Join-Path $unknownRoot load.stderr.log) -WindowStyle Hidden -Wait -PassThru;if($unknown.ExitCode-ne2-or(Test-Path (Join-Path $unknownRoot unsupported.json))){throw 'Unknown TLS identity did not remain distinct.'}
+if ($RuntimeIdentifier -eq 'win-x64') {
+    try {
+        foreach ($id in $unsupported + 'tls.key-update.unknown') {
+            $root = Join-Path $negativeRoot $id
+            New-Item -ItemType Directory -Path $root | Out-Null
+            $env:PLAB_SCENARIO_ID = $id
+            $env:PLAB_ARTIFACT_DIR = $root
+            $run = Start-Process -FilePath (Join-Path $executorRoot 'bin/win-x64/openssl-tls13-key-update-executor.exe') `
+                -RedirectStandardOutput (Join-Path $root load.stdout.log) -RedirectStandardError (Join-Path $root load.stderr.log) `
+                -WindowStyle Hidden -Wait -PassThru
+            if ($id -eq 'tls.key-update.unknown') {
+                if ($run.ExitCode -ne 2 -or (Test-Path (Join-Path $root unsupported.json))) {
+                    throw 'Unknown TLS identity did not remain distinct.'
+                }
+            } elseif ($run.ExitCode -ne 3) {
+                throw "$id did not exit unsupported."
+            }
+        }
+    } finally {
+        foreach ($name in 'PLAB_SCENARIO_ID', 'PLAB_ARTIFACT_DIR') {
+            [Environment]::SetEnvironmentVariable($name, $saved[$name], 'Process')
+        }
+    }
+}
+
+foreach ($id in $unsupported) {
+    $evidence = Get-Content -LiteralPath (Join-Path $negativeRoot "$id/unsupported.json") -Raw | ConvertFrom-Json
+    if ($evidence.status -cne 'unsupported' -or $evidence.scenarioId -cne $id) {
+        throw "$id unsupported evidence mismatch."
+    }
 }
 
 [ordered]@{authorityCommit=$authority.commit;runtimeIdentifier=$RuntimeIdentifier;scenarioPackageSha256=$scenarioHash;executorPackageSha256=$executorHash;targetPackageSha256=$targetHash;completedOperations=1;failedOperations=0;timedOutOperations=0;totalTransferredBytes=131072;keyUpdateRequested=1;keyUpdateObservedByTarget=1;peerUpdateRequested=$false;postUpdateBytesPerDirection=65536;trafficSecretsPublished=$false;unsupportedScenarioIds=$unsupported;evidenceRoot=$ArtifactRoot}|ConvertTo-Json -Depth 6
