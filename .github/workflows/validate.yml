@@ -56,6 +56,10 @@ jobs:
         shell: pwsh
         run: ./scripts/package/Test-GoThirdPartyLicenses.ps1
 
+      - name: Check Apache and TLS smoke package inputs offline
+        shell: pwsh
+        run: ./scripts/package/Test-DockerSmokePackageInputs.ps1
+
   component-aware-selection:
     runs-on: ubuntu-latest
     outputs:
