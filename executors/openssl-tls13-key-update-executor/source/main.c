@@ -386,8 +386,24 @@ static int write_unsupported(const char *root, const char *scenario) {
            write_text_file(root, "result.json", format, scenario, AUTHORITY_COMMIT, EXECUTOR_ID, EXECUTOR_VERSION);
 }
 
+typedef struct {
+    const char *version;
+    const char *sha256;
+} package_pin;
+
+/* The runner binds the versions and digests to the selected archives. Keep
+   them separate from the executable and generator versions. */
+static int valid_package_pin(package_pin pin) {
+    const char *version_chars = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-+";
+    return pin.version != NULL && pin.version[0] != '\0' &&
+           strspn(pin.version, version_chars) == strlen(pin.version) &&
+           pin.sha256 != NULL && strlen(pin.sha256) == 64 &&
+           strspn(pin.sha256, "0123456789abcdef") == 64;
+}
+
 static int write_artifacts(const char *root, const char *host, int port, double elapsed_ms,
-                           const char *openssl_version) {
+                           const char *openssl_version, package_pin scenario_package,
+                           package_pin executor_package, package_pin implementation_package) {
     char timestamp[32];
     char validation_hash[65];
     char protocol_hash[65];
@@ -397,11 +413,7 @@ static int write_artifacts(const char *root, const char *host, int port, double 
     const char *run_id = getenv("PLAB_RUN_ID");
     const char *cell_id = getenv("PLAB_CELL_ID");
     const char *run_plan_hash = getenv("PLAB_RUN_PLAN_SHA256");
-    const char *scenario_package_hash = getenv("PLAB_SCENARIO_PACKAGE_SHA256");
-    const char *executor_package_hash = getenv("PLAB_EXECUTOR_PACKAGE_SHA256");
-    const char *implementation_package_hash = getenv("PLAB_IMPLEMENTATION_PACKAGE_SHA256");
-    if (run_id == NULL || cell_id == NULL || run_plan_hash == NULL || scenario_package_hash == NULL ||
-        executor_package_hash == NULL || implementation_package_hash == NULL) {
+    if (run_id == NULL || cell_id == NULL || run_plan_hash == NULL) {
         fprintf(stderr, "Protocol Execution Result v2 snapshot environment is missing.\n");
         return 0;
     }
@@ -432,10 +444,11 @@ static int write_artifacts(const char *root, const char *host, int port, double 
         return 0;
     }
     return write_text_file(root, "protocol-execution-result-v2.json",
-        "{\"schemaVersion\":\"protocol-lab.protocol-execution-result.v2\",\"resultId\":\"%s-key-update-result\",\"runBinding\":{\"runId\":\"%s\",\"cellId\":\"%s\",\"repetition\":1,\"runPlanSnapshot\":{\"id\":\"local-key-update-run-plan\",\"version\":\"1.0.0\",\"sha256\":\"%s\",\"canonicalization\":\"package-bound-sha256\"},\"scenarioSnapshot\":{\"id\":\"%s\",\"version\":\"%s\",\"sha256\":\"%s\",\"canonicalization\":\"authority-file-sha256\"},\"loadProfileSnapshot\":{\"id\":\"%s\",\"version\":\"%s\",\"sha256\":\"%s\",\"canonicalization\":\"authority-file-sha256\"},\"packageSnapshots\":[{\"id\":\"org.protocol-lab.components.scenario.tls13-handshake-performance\",\"version\":\"0.2.0\",\"sha256\":\"%s\",\"canonicalization\":\"plabpkg-sha256\"},{\"id\":\"org.protocol-lab.components.executor.openssl-tls13-key-update-executor\",\"version\":\"0.1.0\",\"sha256\":\"%s\",\"canonicalization\":\"plabpkg-sha256\"},{\"id\":\"org.protocol-lab.components.implementation.openssl-tls13-key-update\",\"version\":\"0.1.0\",\"sha256\":\"%s\",\"canonicalization\":\"plabpkg-sha256\"}]},\"selectedComponent\":{\"implementationId\":\"%s\",\"testExecutorId\":\"%s\",\"role\":\"library-backed-target\",\"executionMode\":\"process\",\"selectionProof\":\"exact package identities and extracted entrypoints\"},\"endpointProof\":{\"bindingId\":\"local-loopback-tls-key-update\",\"scheme\":\"tls\",\"authority\":\"%s:%d\",\"host\":\"%s\",\"port\":%d},\"protocolProof\":{\"requested\":\"tls1.3-key-update\",\"observed\":\"tls1.3-key-update\",\"binding\":\"tls-over-tcp\",\"protocolStack\":[\"tls1.3\",\"tcp\"],\"fallbackAllowed\":false,\"fallbackOccurred\":false},\"validation\":{\"overallOutcome\":\"pass\",\"allRequiredChecksPassed\":true,\"checks\":[{\"checkId\":\"protocol:tls1.3\",\"required\":true,\"outcome\":\"pass\"},{\"checkId\":\"key-update-sent\",\"required\":true,\"outcome\":\"pass\"},{\"checkId\":\"traffic-secret-changed\",\"required\":true,\"outcome\":\"pass\",\"detail\":\"Generation transition proven by OpenSSL API, bilateral message callbacks, and post-update decrypt; no secrets published.\"},{\"checkId\":\"post-update-data-complete\",\"required\":true,\"outcome\":\"pass\"},{\"checkId\":\"payload-sha256\",\"required\":true,\"outcome\":\"pass\"},{\"checkId\":\"zero-unexpected-failures\",\"required\":true,\"outcome\":\"pass\"},{\"checkId\":\"zero-timeouts\",\"required\":true,\"outcome\":\"pass\"}]},\"metrics\":[{\"metricId\":\"completedOperations\",\"value\":1,\"unit\":\"operations\",\"aggregation\":\"count\",\"windowStartUtc\":\"%s\",\"windowEndUtc\":\"%s\",\"source\":\"test-executor\",\"sampleCount\":1},{\"metricId\":\"failedOperations\",\"value\":0,\"unit\":\"operations\",\"aggregation\":\"count\",\"windowStartUtc\":\"%s\",\"windowEndUtc\":\"%s\",\"source\":\"test-executor\",\"sampleCount\":1},{\"metricId\":\"timedOutOperations\",\"value\":0,\"unit\":\"operations\",\"aggregation\":\"count\",\"windowStartUtc\":\"%s\",\"windowEndUtc\":\"%s\",\"source\":\"test-executor\",\"sampleCount\":1},{\"metricId\":\"totalTransferredBytes\",\"value\":%u,\"unit\":\"bytes\",\"aggregation\":\"sum\",\"windowStartUtc\":\"%s\",\"windowEndUtc\":\"%s\",\"source\":\"test-executor\",\"sampleCount\":1}],\"artifacts\":[{\"path\":\"validation.json\",\"mediaType\":\"application/json\",\"sha256\":\"%s\"},{\"path\":\"protocol-proof.json\",\"mediaType\":\"application/json\",\"sha256\":\"%s\"},{\"path\":\"tls-negotiation.json\",\"mediaType\":\"application/json\",\"sha256\":\"%s\"},{\"path\":\"key-update-proof.json\",\"mediaType\":\"application/json\",\"sha256\":\"%s\"},{\"path\":\"payload-hash.json\",\"mediaType\":\"application/json\",\"sha256\":\"%s\"}],\"familyEvidence\":{\"family\":\"tls\",\"mode\":\"key-update-diagnostic\",\"version\":\"tls1.3\",\"serverName\":\"%s\",\"alpn\":\"%s\",\"cipherSuite\":\"TLS_AES_128_GCM_SHA256\",\"keyExchangeGroup\":\"x25519\",\"signatureScheme\":\"ecdsa_secp256r1_sha256\",\"certificateDerSha256\":\"%s\",\"peerAuthentication\":\"server-certificate-required\",\"clientCertificateDerSha256\":null,\"resumption\":\"not-offered\",\"earlyData\":\"not-attempted\",\"earlyDataRetryCount\":0,\"keyUpdateCount\":1,\"recordCoverageCases\":0,\"payloadSha256\":\"%s\",\"measuredWindow\":\"key-update-and-post-update-transfer\",\"platformProvenance\":{\"os\":\"%s\",\"architecture\":\"x64\"},\"accelerationProvenance\":{\"cryptoLibrary\":\"OpenSSL\",\"cryptoLibraryVersion\":\"%s\",\"provider\":\"default\",\"cpuFeatureTelemetry\":\"unavailable\",\"hardwareAccelerationStatus\":\"not-asserted\",\"comparisonEligibility\":\"diagnostic-only\"}},\"outcome\":\"completed\"}",
+        "{\"schemaVersion\":\"protocol-lab.protocol-execution-result.v2\",\"resultId\":\"%s-key-update-result\",\"runBinding\":{\"runId\":\"%s\",\"cellId\":\"%s\",\"repetition\":1,\"runPlanSnapshot\":{\"id\":\"local-key-update-run-plan\",\"version\":\"1.0.0\",\"sha256\":\"%s\",\"canonicalization\":\"package-bound-sha256\"},\"scenarioSnapshot\":{\"id\":\"%s\",\"version\":\"%s\",\"sha256\":\"%s\",\"canonicalization\":\"authority-file-sha256\"},\"loadProfileSnapshot\":{\"id\":\"%s\",\"version\":\"%s\",\"sha256\":\"%s\",\"canonicalization\":\"authority-file-sha256\"},\"packageSnapshots\":[{\"id\":\"org.protocol-lab.components.scenario.tls13-handshake-performance\",\"version\":\"%s\",\"sha256\":\"%s\",\"canonicalization\":\"plabpkg-sha256\"},{\"id\":\"org.protocol-lab.components.executor.openssl-tls13-key-update-executor\",\"version\":\"%s\",\"sha256\":\"%s\",\"canonicalization\":\"plabpkg-sha256\"},{\"id\":\"org.protocol-lab.components.implementation.openssl-tls13-key-update\",\"version\":\"%s\",\"sha256\":\"%s\",\"canonicalization\":\"plabpkg-sha256\"}]},\"selectedComponent\":{\"implementationId\":\"%s\",\"testExecutorId\":\"%s\",\"role\":\"library-backed-target\",\"executionMode\":\"process\",\"selectionProof\":\"exact package identities and extracted entrypoints\"},\"endpointProof\":{\"bindingId\":\"local-loopback-tls-key-update\",\"scheme\":\"tls\",\"authority\":\"%s:%d\",\"host\":\"%s\",\"port\":%d},\"protocolProof\":{\"requested\":\"tls1.3-key-update\",\"observed\":\"tls1.3-key-update\",\"binding\":\"tls-over-tcp\",\"protocolStack\":[\"tls1.3\",\"tcp\"],\"fallbackAllowed\":false,\"fallbackOccurred\":false},\"validation\":{\"overallOutcome\":\"pass\",\"allRequiredChecksPassed\":true,\"checks\":[{\"checkId\":\"protocol:tls1.3\",\"required\":true,\"outcome\":\"pass\"},{\"checkId\":\"key-update-sent\",\"required\":true,\"outcome\":\"pass\"},{\"checkId\":\"traffic-secret-changed\",\"required\":true,\"outcome\":\"pass\",\"detail\":\"Generation transition proven by OpenSSL API, bilateral message callbacks, and post-update decrypt; no secrets published.\"},{\"checkId\":\"post-update-data-complete\",\"required\":true,\"outcome\":\"pass\"},{\"checkId\":\"payload-sha256\",\"required\":true,\"outcome\":\"pass\"},{\"checkId\":\"zero-unexpected-failures\",\"required\":true,\"outcome\":\"pass\"},{\"checkId\":\"zero-timeouts\",\"required\":true,\"outcome\":\"pass\"}]},\"metrics\":[{\"metricId\":\"completedOperations\",\"value\":1,\"unit\":\"operations\",\"aggregation\":\"count\",\"windowStartUtc\":\"%s\",\"windowEndUtc\":\"%s\",\"source\":\"test-executor\",\"sampleCount\":1},{\"metricId\":\"failedOperations\",\"value\":0,\"unit\":\"operations\",\"aggregation\":\"count\",\"windowStartUtc\":\"%s\",\"windowEndUtc\":\"%s\",\"source\":\"test-executor\",\"sampleCount\":1},{\"metricId\":\"timedOutOperations\",\"value\":0,\"unit\":\"operations\",\"aggregation\":\"count\",\"windowStartUtc\":\"%s\",\"windowEndUtc\":\"%s\",\"source\":\"test-executor\",\"sampleCount\":1},{\"metricId\":\"totalTransferredBytes\",\"value\":%u,\"unit\":\"bytes\",\"aggregation\":\"sum\",\"windowStartUtc\":\"%s\",\"windowEndUtc\":\"%s\",\"source\":\"test-executor\",\"sampleCount\":1}],\"artifacts\":[{\"path\":\"validation.json\",\"mediaType\":\"application/json\",\"sha256\":\"%s\"},{\"path\":\"protocol-proof.json\",\"mediaType\":\"application/json\",\"sha256\":\"%s\"},{\"path\":\"tls-negotiation.json\",\"mediaType\":\"application/json\",\"sha256\":\"%s\"},{\"path\":\"key-update-proof.json\",\"mediaType\":\"application/json\",\"sha256\":\"%s\"},{\"path\":\"payload-hash.json\",\"mediaType\":\"application/json\",\"sha256\":\"%s\"}],\"familyEvidence\":{\"family\":\"tls\",\"mode\":\"key-update-diagnostic\",\"version\":\"tls1.3\",\"serverName\":\"%s\",\"alpn\":\"%s\",\"cipherSuite\":\"TLS_AES_128_GCM_SHA256\",\"keyExchangeGroup\":\"x25519\",\"signatureScheme\":\"ecdsa_secp256r1_sha256\",\"certificateDerSha256\":\"%s\",\"peerAuthentication\":\"server-certificate-required\",\"clientCertificateDerSha256\":null,\"resumption\":\"not-offered\",\"earlyData\":\"not-attempted\",\"earlyDataRetryCount\":0,\"keyUpdateCount\":1,\"recordCoverageCases\":0,\"payloadSha256\":\"%s\",\"measuredWindow\":\"key-update-and-post-update-transfer\",\"platformProvenance\":{\"os\":\"%s\",\"architecture\":\"x64\"},\"accelerationProvenance\":{\"cryptoLibrary\":\"OpenSSL\",\"cryptoLibraryVersion\":\"%s\",\"provider\":\"default\",\"cpuFeatureTelemetry\":\"unavailable\",\"hardwareAccelerationStatus\":\"not-asserted\",\"comparisonEligibility\":\"diagnostic-only\"}},\"outcome\":\"completed\"}",
         cell_id, run_id, cell_id, run_plan_hash, SCENARIO_ID, SCENARIO_VERSION, SCENARIO_HASH,
-        LOAD_PROFILE_ID, LOAD_PROFILE_VERSION, LOAD_PROFILE_HASH, scenario_package_hash,
-        executor_package_hash, implementation_package_hash, IMPLEMENTATION_ID, EXECUTOR_ID,
+        LOAD_PROFILE_ID, LOAD_PROFILE_VERSION, LOAD_PROFILE_HASH, scenario_package.version,
+        scenario_package.sha256, executor_package.version, executor_package.sha256,
+        implementation_package.version, implementation_package.sha256, IMPLEMENTATION_ID, EXECUTOR_ID,
         host, port, host, port, timestamp, timestamp, timestamp, timestamp, timestamp, timestamp,
         POST_BYTES * 2U, timestamp, timestamp, validation_hash, protocol_hash, negotiation_hash,
         key_update_hash, payload_hash, SERVER_NAME, ALPN_VALUE, LEAF_DER_HASH, POST_HASH,
@@ -451,6 +464,12 @@ static int self_test(void) {
     }
     memset(payload, POST_OCTET, POST_BYTES);
     ok = hash_buffer(payload, POST_BYTES, hash) && strcmp(hash, POST_HASH) == 0 &&
+         valid_package_pin((package_pin){"1.2.3-preview.1", SCENARIO_HASH}) &&
+         !valid_package_pin((package_pin){NULL, SCENARIO_HASH}) &&
+         !valid_package_pin((package_pin){"", SCENARIO_HASH}) &&
+         !valid_package_pin((package_pin){"1.0.0\"", SCENARIO_HASH}) &&
+         !valid_package_pin((package_pin){"1.0.0", NULL}) &&
+         !valid_package_pin((package_pin){"1.0.0", "invalid"}) &&
          is_known_unsupported("tls.handshake.full") &&
          !is_known_unsupported("tls.key-update.unknown") &&
          strcmp(SCENARIO_ID, "tls.key-update.diagnostic") == 0;
@@ -511,6 +530,20 @@ int main(int argc, char **argv) {
         !ensure_exact_environment("PLAB_PROTOCOL", "tls") ||
         !ensure_exact_environment("PLAB_PROTOCOL_VARIANT", "tls1.3-key-update") ||
         !ensure_exact_environment("PLAB_LOAD_PROFILE_ID", LOAD_PROFILE_ID)) {
+        return 2;
+    }
+    const package_pin scenario_package = {
+        getenv("PLAB_SCENARIO_PACKAGE_VERSION"), getenv("PLAB_SCENARIO_PACKAGE_SHA256")
+    };
+    const package_pin executor_package = {
+        getenv("PLAB_EXECUTOR_PACKAGE_VERSION"), getenv("PLAB_EXECUTOR_PACKAGE_SHA256")
+    };
+    const package_pin implementation_package = {
+        getenv("PLAB_IMPLEMENTATION_PACKAGE_VERSION"), getenv("PLAB_IMPLEMENTATION_PACKAGE_SHA256")
+    };
+    if (!valid_package_pin(scenario_package) || !valid_package_pin(executor_package) ||
+        !valid_package_pin(implementation_package)) {
+        fprintf(stderr, "Each selected package requires a version and a lowercase SHA-256 digest.\n");
         return 2;
     }
     if (!initialize_sockets()) {
@@ -586,7 +619,8 @@ int main(int argc, char **argv) {
                 observation.sent, observation.sent_request, observation.received, flags);
         goto cleanup;
     }
-    if (!write_artifacts(artifact_root, host, port, handshake_ms, OpenSSL_version(OPENSSL_VERSION))) {
+    if (!write_artifacts(artifact_root, host, port, handshake_ms, OpenSSL_version(OPENSSL_VERSION),
+                         scenario_package, executor_package, implementation_package)) {
         fprintf(stderr, "Required artifact generation failed.\n");
         goto cleanup;
     }

@@ -19,6 +19,9 @@ function Set-CommonEnvironment([string]$EvidenceRoot,[string]$ScenarioHash,[stri
     $env:PLAB_SCENARIO_ID='tls.key-update.diagnostic';$env:PLAB_TARGET_BASE_URL='tls://127.0.0.1:18460';$env:PLAB_ARTIFACT_DIR=$EvidenceRoot
     $env:PLAB_EXECUTOR_ID='openssl-tls13-key-update-executor';$env:PLAB_EXECUTOR_VERSION='0.1.0';$env:PLAB_LOAD_GENERATOR_ID='openssl-tls13-key-update-load';$env:PLAB_LOAD_GENERATOR_VERSION='0.1.0'
     $env:PLAB_PROTOCOL='tls';$env:PLAB_PROTOCOL_VARIANT='tls1.3-key-update';$env:PLAB_LOAD_PROFILE_ID='tls-diagnostic';$env:PLAB_RUN_ID="local-key-update-$RuntimeIdentifier";$env:PLAB_CELL_ID="local-key-update-$RuntimeIdentifier-cell"
+    $env:PLAB_SCENARIO_PACKAGE_VERSION=$scenarioManifest.packageVersion
+    $env:PLAB_EXECUTOR_PACKAGE_VERSION=$executorManifest.packageVersion
+    $env:PLAB_IMPLEMENTATION_PACKAGE_VERSION=$targetManifest.packageVersion
     $env:PLAB_RUN_PLAN_SHA256='edfd29de78f98f6873975db194321e08776d5ed58b52b6e26b15db249678b196';$env:PLAB_SCENARIO_PACKAGE_SHA256=$ScenarioHash;$env:PLAB_EXECUTOR_PACKAGE_SHA256=$ExecutorHash;$env:PLAB_IMPLEMENTATION_PACKAGE_SHA256=$TargetHash
 }
 
@@ -38,7 +41,7 @@ if(Test-Path (Join-Path $executorRoot 'certs/leaf-key.pem')){throw 'Server priva
 
 $cellRoot=Join-Path $ArtifactRoot cell;New-Item -ItemType Directory -Force $cellRoot|Out-Null
 if($RuntimeIdentifier-eq'win-x64'){
-    $saved=@{};$names=@('PLAB_LISTEN_ADDRESS','PLAB_SCENARIO_ID','PLAB_TLS_CERT_FILE','PLAB_TLS_KEY_FILE','PLAB_TARGET_BASE_URL','PLAB_ARTIFACT_DIR','PLAB_TLS_ROOT_CERTIFICATE_PATH','PLAB_EXECUTOR_ID','PLAB_EXECUTOR_VERSION','PLAB_LOAD_GENERATOR_ID','PLAB_LOAD_GENERATOR_VERSION','PLAB_PROTOCOL','PLAB_PROTOCOL_VARIANT','PLAB_LOAD_PROFILE_ID','PLAB_RUN_ID','PLAB_CELL_ID','PLAB_RUN_PLAN_SHA256','PLAB_SCENARIO_PACKAGE_SHA256','PLAB_EXECUTOR_PACKAGE_SHA256','PLAB_IMPLEMENTATION_PACKAGE_SHA256');foreach($name in $names){$saved[$name]=[Environment]::GetEnvironmentVariable($name,'Process')}
+    $saved=@{};$names=@('PLAB_LISTEN_ADDRESS','PLAB_SCENARIO_ID','PLAB_TLS_CERT_FILE','PLAB_TLS_KEY_FILE','PLAB_TARGET_BASE_URL','PLAB_ARTIFACT_DIR','PLAB_TLS_ROOT_CERTIFICATE_PATH','PLAB_EXECUTOR_ID','PLAB_EXECUTOR_VERSION','PLAB_LOAD_GENERATOR_ID','PLAB_LOAD_GENERATOR_VERSION','PLAB_PROTOCOL','PLAB_PROTOCOL_VARIANT','PLAB_LOAD_PROFILE_ID','PLAB_RUN_ID','PLAB_CELL_ID','PLAB_RUN_PLAN_SHA256','PLAB_SCENARIO_PACKAGE_SHA256','PLAB_EXECUTOR_PACKAGE_SHA256','PLAB_IMPLEMENTATION_PACKAGE_SHA256','PLAB_SCENARIO_PACKAGE_VERSION','PLAB_EXECUTOR_PACKAGE_VERSION','PLAB_IMPLEMENTATION_PACKAGE_VERSION');foreach($name in $names){$saved[$name]=[Environment]::GetEnvironmentVariable($name,'Process')}
     $target=$null
     try{
         $env:PLAB_LISTEN_ADDRESS='127.0.0.1:18460';$env:PLAB_SCENARIO_ID='tls.key-update.diagnostic';$env:PLAB_TLS_CERT_FILE=Join-Path $targetRoot 'certs/leaf.pem';$env:PLAB_TLS_KEY_FILE=Join-Path $targetRoot 'certs/leaf-key.pem'
@@ -66,12 +69,31 @@ wait $pid
 targetCode=$?
 test $code -eq 0 -a $targetCode -eq 0
 '@ -f $scenarioHash,$executorHash,$targetHash
-    & docker run --rm -v "${mountTarget}:/target:ro" -v "${mountExecutor}:/executor:ro" -v "${mountEvidence}:/evidence" $LinuxImage sh -lc $command
+    & docker run --rm `
+        -e "PLAB_SCENARIO_PACKAGE_VERSION=$($scenarioManifest.packageVersion)" `
+        -e "PLAB_EXECUTOR_PACKAGE_VERSION=$($executorManifest.packageVersion)" `
+        -e "PLAB_IMPLEMENTATION_PACKAGE_VERSION=$($targetManifest.packageVersion)" `
+        -v "${mountTarget}:/target:ro" -v "${mountExecutor}:/executor:ro" -v "${mountEvidence}:/evidence" $LinuxImage sh -lc $command
     if($LASTEXITCODE-ne0){throw "Extracted Linux KeyUpdate smoke failed: $(Get-Content (Join-Path $cellRoot load.stderr.log)-Raw) $(Get-Content (Join-Path $cellRoot target.stderr.log)-Raw)"}
 }
 
 foreach($required in @('validation.json','protocol-proof.json','tls-negotiation.json','key-update-proof.json','payload-hash.json','result.json','tls-executor-result.json','protocol-execution-result-v2.json','executor-identity.json','load-generator-identity.json','load.stdout.log','load.stderr.log','target.stdout.log','target.stderr.log')){if(-not(Test-Path (Join-Path $cellRoot $required))){throw "Required KeyUpdate artifact missing: $required"}}
 $proof=Get-Content (Join-Path $cellRoot key-update-proof.json)-Raw|ConvertFrom-Json;$result=Get-Content (Join-Path $cellRoot tls-executor-result.json)-Raw|ConvertFrom-Json;$v2=Get-Content (Join-Path $cellRoot protocol-execution-result-v2.json)-Raw|ConvertFrom-Json
+# The executor and generator can keep their own versions across wrapper changes.
+$snapshots = $v2.runBinding.packageSnapshots
+if ($snapshots -isnot [array] -or $snapshots.Count -ne 3) { throw 'Expected exactly three package snapshots.' }
+foreach ($entry in @(
+    @{ Manifest = $scenarioManifest; Hash = $scenarioHash }
+    @{ Manifest = $executorManifest; Hash = $executorHash }
+    @{ Manifest = $targetManifest; Hash = $targetHash }
+)) {
+    $pins = @($snapshots | Where-Object id -ceq $entry.Manifest.packageId)
+    if ($pins.Count -ne 1 -or $pins[0].version -cne $entry.Manifest.packageVersion -or
+        $pins[0].sha256 -cne $entry.Hash -or $pins[0].canonicalization -cne 'plabpkg-sha256') {
+        throw "KeyUpdate snapshot differs from selected archive '$($entry.Manifest.packageId)'."
+    }
+}
+
 if($proof.initiator-ne'client'-or$proof.requestedUpdates-ne1-or$proof.peerUpdateRequested-or$proof.clientMessageCallbackSentCount-ne1-or$proof.clientMessageCallbackReceivedCount-ne0-or$proof.targetAcknowledgedReceivedCount-ne1-or$proof.keyUpdateRequestByte-ne0-or$proof.clientWriteGenerationAfter-ne1-or$proof.serverReadGenerationAfter-ne1-or$proof.serverWriteGenerationAfter-ne0-or-not$proof.postUpdateDataComplete-or$proof.trafficSecretsPublished){throw 'Exact KeyUpdate proof mismatch.'}
 if($proof.postUpdateBytesClientToServer-ne65536-or$proof.postUpdateBytesServerToClient-ne65536-or$result.metrics.completedOperations-ne1-or$result.metrics.failedOperations-ne0-or$result.metrics.timedOutOperations-ne0-or$result.metrics.totalTransferredBytes-ne131072){throw 'KeyUpdate metrics or deterministic transfer mismatch.'}
 if($v2.schemaVersion-ne'protocol-lab.protocol-execution-result.v2'-or$v2.familyEvidence.keyUpdateCount-ne1-or$v2.familyEvidence.payloadSha256-ne'944044fe482bc4e91085c15c5a923a1b9e02eac98d3bce04997d6dbecd2a5b8d'-or$v2.familyEvidence.resumption-ne'not-offered'-or$v2.familyEvidence.earlyData-ne'not-attempted'-or$v2.outcome-ne'completed'){throw 'Protocol Execution Result v2 input mismatch.'}
