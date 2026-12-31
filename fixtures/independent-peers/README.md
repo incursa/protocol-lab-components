@@ -12,20 +12,27 @@ define a public report schema.
   fallback. The local revision hashes the Caddy implementation entry YAML
   that declares this endpoint. The Caddy package also pins the response rule.
 
-From a clean Linux checkout with Git and PowerShell 7, run
+From a clean Linux or Windows checkout with Git and PowerShell 7, run
 
 ```powershell
 pwsh -NoProfile -File ./scripts/package/Test-IndependentPeerEvidence.ps1
 ```
 
 The check builds the raw scenario pack and both HTTP/3 packages twice,
-validates their attestations and compares the resulting JSON byte for byte
-apart from the final newline. Each `sha256` covers the complete package ZIP.
+validates their attestations and compares the resulting report as LF-delimited
+JSON apart from the final newline. Each `sha256` covers the complete package ZIP.
+Generated JSON line endings and ZIP platform attributes differ by build host.
+`evidence.lock.json` pins the Linux archives and the shared evidence.
+`windows-archives.lock.json` pairs each Linux archive digest and package ID
+with the exact Windows digest. Each host accepts only its own archive bytes.
+These pins apply only to the synthetic fixtures.
+
 The raw peers use component closure digests covering source, manifests,
 fixtures and build inputs. Their native binaries require additional build
 dependencies and are outside this offline check.
 
 For an intentional input change, review the generated
 `artifacts/packages/independent-peers/candidate.json` against
-`evidence.lock.json` before updating the lock. Verify each changed package
-identity and scenario declaration. The check never updates tracked pins.
+the corresponding host pins. Verify each changed package identity and scenario
+declaration. Rebuild on both hosts before updating any archive digest.
+The check never updates tracked pins.

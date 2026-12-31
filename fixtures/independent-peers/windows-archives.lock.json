@@ -1,0 +1,17 @@
+[
+  {
+    "packageId": "org.protocol-lab.components.scenario.raw-quic-transport",
+    "linuxSha256": "c61073c27a455b20946afd5e5fb46475230709b6317123703484d26b5e26ea57",
+    "windowsSha256": "d0da4804c5b8d0957209b409dc691b9dd686d0732d996011afc53e257103418a"
+  },
+  {
+    "packageId": "org.protocol-lab.components.implementation.caddy-http3",
+    "linuxSha256": "192b4e9a36fa585fd223e9a709f8d9fd4f4c28ea8970cbb0ba46aa3795cf9a37",
+    "windowsSha256": "76f41dcd92fc0ca07cf15c2eda7fe7c6fcebf473880ee3c0d9a7b20dd22f0ff4"
+  },
+  {
+    "packageId": "org.protocol-lab.components.executor.curl-http3-client",
+    "linuxSha256": "b1a303a4c903576a2f2a8a1a7de4d183eae2c9c75f0066f4ef3a6170c2515c05",
+    "windowsSha256": "4ad7069f6ef9966317dd62bc16c787980a682e5d251c031b05565bdf9eb88301"
+  }
+]
