@@ -4,7 +4,8 @@ param(
     [string]$OutputRoot = (Join-Path $Root 'artifacts/apache-http-packages'),
     [string]$SmokeRoot = (Join-Path $Root 'artifacts/apache-http-package-smoke'),
     [switch]$SkipBuild,
-    [switch]$AllowDirtySource
+    [switch]$AllowDirtySource,
+    [switch]$CheckPackageInputs
 )
 
 $ErrorActionPreference = 'Stop'
@@ -12,13 +13,6 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $Root = [System.IO.Path]::GetFullPath($Root)
 $OutputRoot = if ([System.IO.Path]::IsPathRooted($OutputRoot)) { [System.IO.Path]::GetFullPath($OutputRoot) } else { [System.IO.Path]::GetFullPath((Join-Path $Root $OutputRoot)) }
 $SmokeRoot = if ([System.IO.Path]::IsPathRooted($SmokeRoot)) { [System.IO.Path]::GetFullPath($SmokeRoot) } else { [System.IO.Path]::GetFullPath((Join-Path $Root $SmokeRoot)) }
-
-function Get-OnePackage {
-    param([Parameter(Mandatory)][string]$Pattern)
-    $matches = @(Get-ChildItem -LiteralPath $OutputRoot -File -Filter $Pattern)
-    if ($matches.Count -ne 1) { throw "Expected one package matching '$Pattern', found $($matches.Count)." }
-    return $matches[0]
-}
 
 function Expand-Package {
     param([Parameter(Mandatory)][System.IO.FileInfo]$Package, [Parameter(Mandatory)][string]$Destination)
@@ -85,7 +79,7 @@ function Assert-ExecutorResult {
     return $result
 }
 
-if (-not $SkipBuild) {
+if (-not ($SkipBuild -or $CheckPackageInputs)) {
     & (Join-Path $PSScriptRoot 'Build-Http1PerformanceScenarioPackage.ps1') -Root $Root -OutputRoot $OutputRoot -AllowDirtySource:$AllowDirtySource
     & (Join-Path $PSScriptRoot 'Build-GoHttp1ExecutorPackage.ps1') win-x64 -Root $Root -OutputRoot $OutputRoot -AllowDirtySource:$AllowDirtySource
     & (Join-Path $PSScriptRoot 'Build-ApacheHttp1Package.ps1') -Root $Root -OutputRoot $OutputRoot -AllowDirtySource:$AllowDirtySource
@@ -94,14 +88,17 @@ if (-not $SkipBuild) {
     & (Join-Path $PSScriptRoot 'Build-ApacheHttp2Package.ps1') -Root $Root -OutputRoot $OutputRoot -AllowDirtySource:$AllowDirtySource
 }
 
+$resolve = Join-Path $PSScriptRoot 'Resolve-DockerSmokePackage.ps1'
+$inputs = @{ Root = $Root; PackageRoot = $OutputRoot }
 $packages = [ordered]@{
-    http1Scenario = Get-OnePackage 'org.protocol-lab.components.scenario.http1-performance.0.1.1.plabpkg'
-    http1Executor = Get-OnePackage 'org.protocol-lab.components.executor.go-http1-executor.0.3.1.win-x64.plabpkg'
-    http1Target = Get-OnePackage 'org.protocol-lab.components.implementation.apache-http1.0.1.4.plabpkg'
-    http2Scenario = Get-OnePackage 'org.protocol-lab.components.scenario.http2-performance.0.2.1.plabpkg'
-    http2Executor = Get-OnePackage 'org.protocol-lab.components.executor.go-http2-executor.0.3.0.win-x64.plabpkg'
-    http2Target = Get-OnePackage 'org.protocol-lab.components.implementation.apache-http2.0.1.3.plabpkg'
+    http1Scenario = & $resolve @inputs -ComponentPath 'scenarios/http1-performance'
+    http1Executor = & $resolve @inputs -ComponentPath 'executors/go-http1-executor'
+    http1Target = & $resolve @inputs -ComponentPath 'implementations/apache-http1'
+    http2Scenario = & $resolve @inputs -ComponentPath 'scenarios/http2-performance'
+    http2Executor = & $resolve @inputs -ComponentPath 'executors/go-http2-executor'
+    http2Target = & $resolve @inputs -ComponentPath 'implementations/apache-http2'
 }
+if ($CheckPackageInputs) { return $packages.Values }
 
 Remove-Item -LiteralPath $SmokeRoot -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $SmokeRoot | Out-Null
