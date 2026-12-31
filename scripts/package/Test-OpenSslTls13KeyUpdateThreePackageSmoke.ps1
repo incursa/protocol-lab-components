@@ -4,6 +4,7 @@ param(
     [string]$PackageRoot=(Join-Path (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path 'artifacts/tls-key-update-packages'),
     [string]$ArtifactRoot,
     [string]$PublicRoot=$env:PROTOCOL_LAB_ROOT,
+    [switch]$LongArtifactPath,
     [string]$LinuxImage='alpine@sha256:4b7ce07002c69e8f3d704a9c5d6fd3053be500b7f1c69fc0d80990c2ad8dd412'
 )
 
@@ -50,7 +51,13 @@ if($executorManifest.providedTestExecutors[0].scenarios.Count-ne1-or$executorMan
 foreach($root in @($executorRoot,$targetRoot)){if(-not(Test-Path (Join-Path $root 'third-party-licenses/openssl/LICENSE-APACHE-2.0.txt'))){throw 'OpenSSL license material is missing.'}}
 if(Test-Path (Join-Path $executorRoot 'certs/leaf-key.pem')){throw 'Server private key leaked into executor package.'};if(Test-Path (Join-Path $targetRoot 'certs/root.pem')){throw 'Trust anchor leaked into target package.'}
 
-$cellRoot=Join-Path $ArtifactRoot cell;New-Item -ItemType Directory -Force $cellRoot|Out-Null
+$cellRoot = Join-Path $ArtifactRoot cell
+if ($LongArtifactPath) {
+    if ($RuntimeIdentifier -ne 'win-x64') { throw 'Long artifact paths require the Windows executor.' }
+    # Exercise file writes and subsequent hash reads without lengthening the binary or certificate paths.
+    while ($cellRoot.Length -lt 270) { $cellRoot = Join-Path $cellRoot ('résultats-' + ('x' * 60)) }
+}
+New-Item -ItemType Directory -Force -Path $cellRoot | Out-Null
 if($RuntimeIdentifier-eq'win-x64'){
     $saved=@{};$names=@('PLAB_LISTEN_ADDRESS','PLAB_SCENARIO_ID','PLAB_TLS_CERT_FILE','PLAB_TLS_KEY_FILE','PLAB_TARGET_BASE_URL','PLAB_ARTIFACT_DIR','PLAB_TLS_ROOT_CERTIFICATE_PATH','PLAB_EXECUTOR_ID','PLAB_EXECUTOR_VERSION','PLAB_LOAD_GENERATOR_ID','PLAB_LOAD_GENERATOR_VERSION','PLAB_PROTOCOL','PLAB_PROTOCOL_VARIANT','PLAB_LOAD_PROFILE_ID','PLAB_RUN_ID','PLAB_CELL_ID','PLAB_RUN_PLAN_SHA256','PLAB_SCENARIO_PACKAGE_SHA256','PLAB_EXECUTOR_PACKAGE_SHA256','PLAB_IMPLEMENTATION_PACKAGE_SHA256','PLAB_SCENARIO_PACKAGE_VERSION','PLAB_EXECUTOR_PACKAGE_VERSION','PLAB_IMPLEMENTATION_PACKAGE_VERSION');foreach($name in $names){$saved[$name]=[Environment]::GetEnvironmentVariable($name,'Process')}
     $target=$null
@@ -59,6 +66,7 @@ if($RuntimeIdentifier-eq'win-x64'){
         $target=Start-Process -FilePath (Join-Path $targetRoot 'bin/win-x64/openssl-tls13-key-update.exe') -RedirectStandardOutput (Join-Path $cellRoot target.stdout.log) -RedirectStandardError (Join-Path $cellRoot target.stderr.log) -WindowStyle Hidden -PassThru
         $ready=$false;for($attempt=0;$attempt-lt100;$attempt++){if((Test-Path (Join-Path $cellRoot target.stdout.log))-and((Get-Content (Join-Path $cellRoot target.stdout.log)-Raw)-match'"eventName":"ready"')){$ready=$true;break};Start-Sleep -Milliseconds 50};if(-not$ready){throw 'Extracted KeyUpdate target did not become ready.'}
         Set-CommonEnvironment $cellRoot $scenarioHash $executorHash $targetHash;$env:PLAB_TLS_ROOT_CERTIFICATE_PATH=Join-Path $executorRoot 'certs/root.pem'
+        if ($LongArtifactPath) { $env:PLAB_ARTIFACT_DIR = "$cellRoot/" }
         $run=Start-Process -FilePath (Join-Path $executorRoot 'bin/win-x64/openssl-tls13-key-update-executor.exe') -RedirectStandardOutput (Join-Path $cellRoot load.stdout.log) -RedirectStandardError (Join-Path $cellRoot load.stderr.log) -WindowStyle Hidden -Wait -PassThru
         if($run.ExitCode-ne0){throw "Extracted KeyUpdate executor failed with $($run.ExitCode): $(Get-Content (Join-Path $cellRoot load.stderr.log)-Raw)"}
         $target.WaitForExit(5000)|Out-Null;if(-not$target.HasExited-or$target.ExitCode-ne0){throw 'Extracted KeyUpdate target did not exit successfully.'}
@@ -114,6 +122,14 @@ test $? -eq 2 && test ! -f /negative/unknown/unsupported.json
 
 foreach($required in @('validation.json','protocol-proof.json','tls-negotiation.json','key-update-proof.json','payload-hash.json','result.json','tls-executor-result.json','protocol-execution-result-v2.json','executor-identity.json','load-generator-identity.json','load.stdout.log','load.stderr.log','target.stdout.log','target.stderr.log')){if(-not(Test-Path (Join-Path $cellRoot $required))){throw "Required KeyUpdate artifact missing: $required"}}
 $proof=Get-Content (Join-Path $cellRoot key-update-proof.json)-Raw|ConvertFrom-Json;$result=Get-Content (Join-Path $cellRoot tls-executor-result.json)-Raw|ConvertFrom-Json;$v2=Get-Content (Join-Path $cellRoot protocol-execution-result-v2.json)-Raw|ConvertFrom-Json
+$files = 'validation.json', 'protocol-proof.json', 'tls-negotiation.json', 'key-update-proof.json', 'payload-hash.json'
+if (@($v2.artifacts).Count -ne $files.Count) { throw 'Expected five KeyUpdate artifact references.' }
+foreach ($file in $files) {
+    $entries = @($v2.artifacts | Where-Object path -ceq $file)
+    $digest = (Get-FileHash -LiteralPath (Join-Path $cellRoot $file) -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($entries.Count -ne 1 -or $entries[0].sha256 -cne $digest) { throw "Artifact digest mismatch for $file." }
+}
+
 # The executor and generator can keep their own versions across wrapper changes.
 $snapshots = $v2.runBinding.packageSnapshots
 if ($snapshots -isnot [array] -or $snapshots.Count -ne 3) { throw 'Expected exactly three package snapshots.' }
@@ -146,6 +162,17 @@ foreach ($artifact in Get-ChildItem -LiteralPath $cellRoot -File) {
 
 if ($RuntimeIdentifier -eq 'win-x64') {
     try {
+        # A failed artifact write must not be reported as a successful unsupported result.
+        $blocked = Join-Path $negativeRoot 'blocked'
+        New-Item -ItemType Directory -Force -Path (Join-Path $blocked 'unsupported.json') | Out-Null
+        $env:PLAB_SCENARIO_ID = $unsupported[0]
+        $env:PLAB_ARTIFACT_DIR = $blocked
+        $failure = Start-Process -FilePath (Join-Path $executorRoot 'bin/win-x64/openssl-tls13-key-update-executor.exe') `
+            -RedirectStandardError (Join-Path $blocked 'load.stderr.log') -WindowStyle Hidden -Wait -PassThru
+        if ($failure.ExitCode -ne 1 -or (Test-Path -LiteralPath (Join-Path $blocked 'result.json'))) {
+            throw 'Blocked output file did not fail artifact generation.'
+        }
+
         foreach ($id in $unsupported + 'tls.key-update.unknown') {
             $root = Join-Path $negativeRoot $id
             New-Item -ItemType Directory -Path $root | Out-Null

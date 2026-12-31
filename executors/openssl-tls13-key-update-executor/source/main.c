@@ -18,6 +18,8 @@
 #ifdef _WIN32
 #include <winsock2.h>
 #include <ws2tcpip.h>
+#include <windows.h>
+#include <wchar.h>
 typedef SOCKET plab_socket;
 #define PLAB_INVALID_SOCKET INVALID_SOCKET
 #define plab_close_socket closesocket
@@ -123,30 +125,96 @@ static int ensure_exact_environment(const char *name, const char *expected) {
     return 1;
 }
 
-static int write_text_file(const char *root, const char *name, const char *format, ...) {
-    char path[2048];
-    FILE *file;
-    va_list arguments;
-    if (snprintf(path, sizeof(path), "%s/%s", root, name) < 0) {
-        return 0;
+#ifdef _WIN32
+typedef wchar_t artifact_char;
+#define ARTIFACT_PATH_CAPACITY 32768
+
+static const artifact_char *artifact_directory(void) {
+    static wchar_t root[ARTIFACT_PATH_CAPACITY];
+    DWORD length = GetEnvironmentVariableW(L"PLAB_ARTIFACT_DIR", root, ARTIFACT_PATH_CAPACITY);
+    DWORD index;
+    if (length == 0 || length >= ARTIFACT_PATH_CAPACITY) {
+        return NULL;
     }
-    file = fopen(path, "wb");
+    for (index = 0; index < length; index++) {
+        if (root[index] == L'/') {
+            root[index] = L'\\';
+        }
+    }
+    return root;
+}
+
+static FILE *open_artifact(const artifact_char *root, const char *name, int writing) {
+    wchar_t full[ARTIFACT_PATH_CAPACITY];
+    wchar_t path[ARTIFACT_PATH_CAPACITY];
+    DWORD length = GetFullPathNameW(root, ARTIFACT_PATH_CAPACITY, full, NULL);
+    const wchar_t *directory = full;
+    const wchar_t *prefix = L"\\\\?\\";
+    size_t used;
+    size_t index;
+    if (length == 0 || length >= ARTIFACT_PATH_CAPACITY) {
+        fprintf(stderr, "Cannot resolve artifact directory for %s.\n", name);
+        return NULL;
+    }
+    /* Normalize relative components before entering the extended path namespace. */
+    if (wcsncmp(full, L"\\\\?\\", 4) == 0) {
+        prefix = L"";
+    } else if (wcsncmp(full, L"\\\\", 2) == 0) {
+        prefix = L"\\\\?\\UNC\\";
+        directory += 2;
+    }
+    used = wcslen(prefix) + wcslen(directory);
+    if (used + strlen(name) + 2U > ARTIFACT_PATH_CAPACITY) {
+        fprintf(stderr, "Artifact path too long for %s.\n", name);
+        return NULL;
+    }
+    wcscpy(path, prefix);
+    wcscat(path, directory);
+    if (path[used - 1U] != L'\\') {
+        path[used++] = L'\\';
+    }
+    /* Artifact names are fixed ASCII literals. The directory stays UTF-16. */
+    for (index = 0; name[index] != '\0'; index++) {
+        path[used++] = (unsigned char)name[index];
+    }
+    path[used] = L'\0';
+    return _wfopen(path, writing ? L"wb" : L"rb");
+}
+#else
+typedef char artifact_char;
+
+static const artifact_char *artifact_directory(void) {
+    return getenv("PLAB_ARTIFACT_DIR");
+}
+
+static FILE *open_artifact(const artifact_char *root, const char *name, int writing) {
+    char path[2048];
+    int length = snprintf(path, sizeof(path), "%s/%s", root, name);
+    if (length < 0 || (size_t)length >= sizeof(path)) {
+        fprintf(stderr, "Artifact path too long for %s.\n", name);
+        return NULL;
+    }
+    return fopen(path, writing ? "wb" : "rb");
+}
+#endif
+
+static int write_text_file(const artifact_char *root, const char *name, const char *format, ...) {
+    FILE *file = open_artifact(root, name, 1);
+    va_list arguments;
+    int ok;
     if (file == NULL) {
+        fprintf(stderr, "Cannot open %s for writing.\n", name);
         return 0;
     }
     va_start(arguments, format);
-    if (vfprintf(file, format, arguments) < 0) {
-        va_end(arguments);
-        fclose(file);
-        return 0;
-    }
+    ok = vfprintf(file, format, arguments) >= 0;
     va_end(arguments);
-    {
-        int write_ok = fputc('\n', file) != EOF;
-        int close_ok = fclose(file) == 0;
-        if (!write_ok || !close_ok) {
-            return 0;
-        }
+    if (!ok || fputc('\n', file) == EOF || fflush(file) != 0 || ferror(file)) {
+        ok = 0;
+    }
+    if (fclose(file) != 0 || !ok) {
+        fprintf(stderr, "Cannot finish writing %s.\n", name);
+        return 0;
     }
     return 1;
 }
@@ -165,8 +233,7 @@ static int hash_buffer(const unsigned char *payload, size_t length, char output[
     return 1;
 }
 
-static int hash_file(const char *root, const char *name, char output[65]) {
-    char path[2048];
+static int hash_file(const artifact_char *root, const char *name, char output[65]) {
     FILE *file;
     EVP_MD_CTX *context;
     unsigned char buffer[8192];
@@ -175,9 +242,9 @@ static int hash_file(const char *root, const char *name, char output[65]) {
     size_t read_count;
     size_t index;
     int ok = 0;
-    (void)snprintf(path, sizeof(path), "%s/%s", root, name);
-    file = fopen(path, "rb");
+    file = open_artifact(root, name, 0);
     if (file == NULL) {
+        fprintf(stderr, "Cannot open %s for reading.\n", name);
         return 0;
     }
     context = EVP_MD_CTX_new();
@@ -200,7 +267,9 @@ static int hash_file(const char *root, const char *name, char output[65]) {
     output[64] = '\0';
     ok = 1;
 cleanup:
-    fclose(file);
+    if (fclose(file) != 0) {
+        ok = 0;
+    }
     EVP_MD_CTX_free(context);
     return ok;
 }
@@ -380,7 +449,7 @@ static void utc_now(char output[32]) {
     (void)strftime(output, 32U, "%Y-%m-%dT%H:%M:%SZ", &value);
 }
 
-static int write_unsupported(const char *root, const char *scenario) {
+static int write_unsupported(const artifact_char *root, const char *scenario) {
     const char *format = "{\"schemaVersion\":\"protocol-lab.unsupported.v1\",\"status\":\"unsupported\",\"scenarioId\":\"%s\",\"authorityCommit\":\"%s\",\"executor\":{\"id\":\"%s\",\"version\":\"%s\"},\"reason\":\"The exact committed TLS identity is recognized but is outside this KeyUpdate-only executor.\"}";
     return write_text_file(root, "unsupported.json", format, scenario, AUTHORITY_COMMIT, EXECUTOR_ID, EXECUTOR_VERSION) &&
            write_text_file(root, "result.json", format, scenario, AUTHORITY_COMMIT, EXECUTOR_ID, EXECUTOR_VERSION);
@@ -401,7 +470,7 @@ static int valid_package_pin(package_pin pin) {
            strspn(pin.sha256, "0123456789abcdef") == 64;
 }
 
-static int write_artifacts(const char *root, const char *host, int port, double elapsed_ms,
+static int write_artifacts(const artifact_char *root, const char *host, int port, double elapsed_ms,
                            const char *openssl_version, package_pin scenario_package,
                            package_pin executor_package, package_pin implementation_package) {
     char timestamp[32];
@@ -484,7 +553,7 @@ static int self_test(void) {
 
 int main(int argc, char **argv) {
     const char *scenario = getenv("PLAB_SCENARIO_ID");
-    const char *artifact_root = getenv("PLAB_ARTIFACT_DIR");
+    const artifact_char *artifact_root = artifact_directory();
     const char *target = getenv("PLAB_TARGET_BASE_URL");
     const char *root_certificate = getenv("PLAB_TLS_ROOT_CERTIFICATE_PATH");
     char host[256];
