@@ -1,5 +1,5 @@
 schemaVersion: "2.0"
-version: 2.0.0
+version: 2.1.0
 id: webtransport.session-datagram-echo
 title: WebTransport Session Datagram Echo
 description: Open one authenticated WebTransport-over-HTTP/3 session and echo 32 deterministic 256-byte WebTransport datagrams.
@@ -10,7 +10,7 @@ protocol: webtransport
 family: webtransport
 semanticTemplateId: webtransport.session.datagram-echo-32x256b
 protocolStack: [webtransport, h3, quic, tls1.3]
-upstreamStandards: [https://datatracker.ietf.org/doc/draft-ietf-webtrans-http3/, https://www.rfc-editor.org/rfc/rfc9297]
+upstreamStandards: [https://www.ietf.org/archive/id/draft-ietf-webtrans-http3-15.html, https://www.rfc-editor.org/rfc/rfc9297]
 roles: [client, server]
 requires: {capabilities: [webtransport.client, webtransport.server, webtransport.datagrams], protocols: [webtransport, h3], roles: [client, server]}
 trafficShape: datagram
@@ -29,10 +29,10 @@ webTransport:
   closeCode: 0
   connectionLifecycle: new-session-per-operation
   measuredWindow: session-establishment-and-datagram-round-trips
-  handshake: {method: CONNECT, protocol: webtransport, scheme: https, authority: webtransport.plab.test, path: /webtransport/echo, responseStatus: 200, datagramsEnabled: true}
+  handshake: {method: CONNECT, protocol: webtransport-h3, scheme: https, authority: webtransport.plab.test, path: /webtransport/echo, responseStatus: 200, datagramsEnabled: true}
 validation:
   required: true
-  checks: [protocol:webtransport-over-h3, tls:1.3, alpn:h3, no-fallback, extended-connect, pseudo-protocol:webtransport, response-status:200, session-established, webtransport-datagrams-negotiated, datagram-count:32, datagram-bytes:256, datagram-payload-set-sha256, ordered-datagram-echo, session-close-code:0, zero-lost-datagrams, zero-unexpected-failures, zero-timeouts]
+  checks: [protocol:webtransport-over-h3, tls:1.3, alpn:h3, no-fallback, extended-connect, pseudo-protocol:webtransport-h3, response-status:200, session-established, webtransport-datagrams-negotiated, datagram-count:32, datagram-bytes:256, datagram-payload-set-sha256, ordered-datagram-echo, session-close-code:0, zero-lost-datagrams, zero-unexpected-failures, zero-timeouts]
   protocol: {requested: webtransport-over-h3, expectedObserved: webtransport-over-h3, fallbackAllowed: false}
 benchmarkCompat: {compatibleLoadShapes: [smoke], primaryMetrics: [sessionsPerSecond, datagramsPerSecond, datagramLatencyP95, datagramLatencyP99, failedOperations, timedOutOperations]}
 requiredMetrics: [sessionsPerSecond, datagramsPerSecond, bytesPerSecond, datagramLatencyMean, datagramLatencyP50, datagramLatencyP75, datagramLatencyP90, datagramLatencyP95, datagramLatencyP99, completedOperations, failedOperations, timedOutOperations, sentDatagrams, receivedDatagrams, totalTransferredBytes, effectiveSessions]
