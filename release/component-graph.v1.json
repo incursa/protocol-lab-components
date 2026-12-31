@@ -1262,7 +1262,7 @@
       "id": "go-webtransport-executor",
       "packageId": "org.protocol-lab.components.executor.go-webtransport-executor", "packageRoot": "executors/go-webtransport-executor", "kind": "test-executor", "migrationState": "modeled",
       "build": { "script": "scripts/package/Build-GoWebtransportExecutorPackage.ps1", "arguments": ["linux-x64"] },
-      "inputs": { "payload": ["executors/go-webtransport-executor"], "buildRecipe": ["scripts/package/Build-GoWebtransportExecutorPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": [], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "go", "version": "1.26.x" }, { "id": "powershell", "version": "7" }] },
+      "inputs": { "payload": ["executors/go-webtransport-executor"], "buildRecipe": ["scripts/package/Build-GoWebtransportExecutorPackage.ps1"], "shared": ["shared.package-builder"], "fixtures": ["implementations/webtransport-go/certs/leaf.pem", "implementations/webtransport-go/certs/leaf-key.pem"], "templates": [], "contracts": [{ "id": "protocol-lab-package-v2", "repository": "protocol-lab", "version": "v2" }], "toolchains": [{ "id": "go", "version": "1.26.x" }, { "id": "powershell", "version": "7" }] },
       "dependsOn": [{ "componentId": "webtransport-performance", "kind": "compatibility" }], "reverseDependencies": [], "owners": ["@SamuelMcAravey"], "smoke": null
     },
     {

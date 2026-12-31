@@ -4,7 +4,7 @@ $ErrorActionPreference='Stop'
 $Root=[IO.Path]::GetFullPath($Root)
 $componentRoot=Join-Path $Root 'executors/go-webtransport-executor'
 $sourceRoot=Join-Path $componentRoot 'source'
-& go -C $sourceRoot test -count=1 ./...
+& go -C $sourceRoot test -mod=readonly -count=1 -v ./...
 if($LASTEXITCODE-ne 0){throw 'WebTransport executor tests failed.'}
 $rid=switch($RuntimeIdentifier){'win-x64'{@{os='windows';arch='x64';goOs='windows';name='go-webtransport-executor.exe'}}'linux-x64'{@{os='linux';arch='x64';goOs='linux';name='go-webtransport-executor'}}}
 $stage=Join-Path $OutputRoot "go-webtransport-executor/$RuntimeIdentifier"
@@ -12,7 +12,7 @@ $packageRoot=Join-Path $stage 'package'
 Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force (Join-Path $packageRoot "bin/$RuntimeIdentifier"),(Join-Path $packageRoot 'test-executors'),(Join-Path $packageRoot 'certs'),(Join-Path $packageRoot 'third-party')|Out-Null
 $oldOS=$env:GOOS;$oldArch=$env:GOARCH;$oldCgo=$env:CGO_ENABLED
-try{$env:GOOS=$rid.goOs;$env:GOARCH='amd64';$env:CGO_ENABLED='0';& go -C $sourceRoot build -buildvcs=false -trimpath -o (Join-Path $packageRoot "bin/$RuntimeIdentifier/$($rid.name)") .;if($LASTEXITCODE-ne 0){throw 'WebTransport executor build failed.'}}
+try{$env:GOOS=$rid.goOs;$env:GOARCH='amd64';$env:CGO_ENABLED='0';& go -C $sourceRoot build -mod=readonly -buildvcs=false -trimpath -o (Join-Path $packageRoot "bin/$RuntimeIdentifier/$($rid.name)") .;if($LASTEXITCODE-ne 0){throw 'WebTransport executor build failed.'}}
 finally{$env:GOOS=$oldOS;$env:GOARCH=$oldArch;$env:CGO_ENABLED=$oldCgo}
 Copy-Item (Join-Path $componentRoot 'protocol-lab-package.json'),(Join-Path $componentRoot 'toolchain.json'),(Join-Path $componentRoot 'protocol-lab.internal.json') $packageRoot
 Copy-Item (Join-Path $componentRoot 'test-executors/go-webtransport-executor.yaml') (Join-Path $packageRoot 'test-executors')

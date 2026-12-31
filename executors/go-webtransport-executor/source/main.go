@@ -27,12 +27,12 @@ import (
 
 const (
 	executorID              = "go-webtransport-executor"
-	executorVersion         = "0.2.1"
+	executorVersion         = "0.2.2"
 	loadGeneratorID         = "webtransport-go-load"
-	loadGeneratorVersion    = "0.2.1"
+	loadGeneratorVersion    = "0.2.2"
 	engineModule            = "github.com/quic-go/webtransport-go"
 	engineModuleVersion     = "v0.11.1"
-	authorityCommit         = "dd518aee19d73fb1477320644785fa070b1b62f1"
+	authorityCommit         = "908609868bb37cec812f667635727ff1d18c3071"
 	streamScenarioID        = "webtransport.session-bidi-echo"
 	datagramScenarioID      = "webtransport.session-datagram-echo"
 	streamProfileID         = "webtransport-smoke"
@@ -243,7 +243,8 @@ func runOperation(actualAddress, logicalURL string, roots *x509.CertPool, spec s
 		Protocol: "webtransport", ProtocolVersion: "draft-ietf-webtrans-http3", ProtocolVariant: protocolVariant,
 		TLSVersion: "TLS 1.3", ALPN: "h3", DidResume: state.ConnectionState.TLS.DidResume,
 		CertificateDERSHA256: certificateDERSHA256, CertificateSPKISHA256: certificateSPKISHA256,
-		RequestMethod: "CONNECT", RequestProtocol: "webtransport", RequestScheme: "https", RequestAuthority: authority, RequestPath: pathValue,
+		// The pinned dialer sets :protocol internally. Verify it at the HTTP/3 peer in the loopback test.
+		RequestMethod: "CONNECT", RequestProtocol: "webtransport-h3", RequestScheme: "https", RequestAuthority: authority, RequestPath: pathValue,
 		ResponseStatus: 200, DatagramsEnabled: true, SessionEstablished: true,
 		SessionCount: 1, SessionCloseCode: 0, CleanCompletion: true,
 		ConfiguredSessions: 1, ConfiguredConcurrency: 1, ObservedActiveSessions: 1, EffectiveConcurrency: 1,
@@ -362,7 +363,7 @@ func summaryFromOperation(op operationResult) summary {
 }
 
 func writeProofArtifacts(dir string, spec scenarioSpec, op operationResult) {
-	checks := []string{"protocol:webtransport-over-h3", "tls:1.3", "alpn:h3", "no-fallback", "extended-connect", "pseudo-protocol:webtransport", "response-status:200", "session-established"}
+	checks := []string{"protocol:webtransport-over-h3", "tls:1.3", "alpn:h3", "no-fallback", "extended-connect", "pseudo-protocol:" + op.Proof.RequestProtocol, "response-status:200", "session-established"}
 	if spec.Datagram {
 		checks = append(checks, "webtransport-datagrams-negotiated", "datagram-count:32", "datagram-bytes:256", "datagram-payload-set-sha256", "ordered-datagram-echo", "session-close-code:0", "zero-lost-datagrams", "zero-unexpected-failures", "zero-timeouts")
 	} else {
