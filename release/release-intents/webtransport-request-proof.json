@@ -1,0 +1,7 @@
+{
+  "schemaVersion": "protocol-lab.release-intent.v1",
+  "id": "webtransport-request-proof",
+  "classification": "no-release",
+  "components": [],
+  "reason": "Validate the corrected Go WebTransport executor request proof against the echo scenarios. This change authorizes no package publication or tag."
+}
