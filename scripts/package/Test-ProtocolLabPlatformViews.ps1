@@ -44,7 +44,20 @@ function Test-View([string]$Root, [string]$Platform, $Rows) {
     Write-Host "Checked $($seen.Count) distinct $Platform coordinates."
 }
 
+function Test-ViewChecksums([string]$Root) {
+    $checkFile = Join-Path $Root 'SHA256SUMS.txt'
+    $expected = foreach ($platform in 'linux-x64', 'win-x64') {
+        $name = "$platform/package-index.json"
+        $bytes = [IO.File]::ReadAllBytes((Get-Item -LiteralPath (Join-Path $Root $name)).FullName)
+        $digest = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
+        "$digest  $name"
+    }
+    $actual = [Text.Encoding]::UTF8.GetString([IO.File]::ReadAllBytes((Get-Item -LiteralPath $checkFile).FullName))
+    if ($actual -cne (($expected -join "`n") + "`n")) { throw 'Platform view checksums differ.' }
+}
+
 & $project -IndexPath $IndexPath -OutputRoot $OutputRoot
+Test-ViewChecksums $OutputRoot
 foreach ($platform in 'linux-x64', 'win-x64') { Test-View $OutputRoot $platform $index.packages }
 Assert-Rejected { & $project $IndexPath $OutputRoot } 'must not already exist'
 
@@ -91,6 +104,11 @@ try {
         $second = Join-Path $testRoot "second/$platform/package-index.json"
         if ((Get-FileHash $first).Hash -cne (Get-FileHash $second).Hash) { throw 'Input order changed view bytes.' }
     }
+
+    Test-ViewChecksums (Join-Path $testRoot 'first')
+    Test-ViewChecksums (Join-Path $testRoot 'second')
+    [IO.File]::AppendAllText((Join-Path $testRoot 'second/win-x64/package-index.json'), ' ')
+    Assert-Rejected { Test-ViewChecksums (Join-Path $testRoot 'second') } 'Platform view checksums differ'
 
     $native = Join-Path $inputRoot $shared.artifactName
     $record = "$native.build-attestation.json"

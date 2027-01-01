@@ -15,8 +15,32 @@ $output = Join-Path (Get-Location) 'artifacts/platform-views'
 
 Choose a new output directory outside the source directory. The command checks
 the entire input before exposing the two views. It refuses to replace existing
-output. It creates only `linux-x64/package-index.json` and
-`win-x64/package-index.json`. It never copies or rewrites packages or sidecars.
+output. It writes `linux-x64/package-index.json`, `win-x64/package-index.json`
+and a root `SHA256SUMS.txt` with both view digests. It never copies or rewrites
+packages or sidecars.
+
+## Use the indexes from package production
+
+Select a trusted, successful package-production run for the intended commit.
+Download `protocol-lab-component-packages` into `$source` and
+`protocol-lab-platform-views` into `$output` from that same run. This keeps
+the original package layout intact. Check the commit and compare the following
+SHA-256 values with the job summary before selecting a view.
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath @(
+    (Join-Path $source 'package-index.json')
+    (Join-Path $output 'linux-x64/package-index.json')
+    (Join-Path $output 'win-x64/package-index.json')
+) | Format-List Path, Hash
+```
+
+Stop if any digest differs. Use the chosen view's digest from the trusted
+summary as the input pin when staging packages. The checksum file supports
+offline transfer checks with `sha256sum -c SHA256SUMS.txt` from the views
+directory. A checksum file downloaded alongside a view cannot establish its
+origin. Rebuilds can have identical native bytes but different attestation
+digests, so keep each run's views with its own sidecars.
 
 ## Resolve a view
 

@@ -139,7 +139,7 @@ $parent = Split-Path -Parent $destination
 $stage = Join-Path $parent ([IO.Path]::GetRandomFileName())
 New-Item -ItemType Directory -Path $stage | Out-Null
 try {
-    foreach ($platform in $views.Keys) {
+    $checksums = foreach ($platform in $views.Keys) {
         $dir = New-Item -ItemType Directory -Path (Join-Path $stage $platform)
         $view = [ordered]@{
             schemaVersion = 'protocol-lab-platform-view-v1'
@@ -149,8 +149,13 @@ try {
             packages = @($views[$platform].Values)
         }
         $json = $view | ConvertTo-Json -Depth 8 -Compress
-        [IO.File]::WriteAllText((Join-Path $dir.FullName 'package-index.json'), $json, [Text.UTF8Encoding]::new($false))
+        $indexPathInView = Join-Path $dir.FullName 'package-index.json'
+        [IO.File]::WriteAllText($indexPathInView, $json, [Text.UTF8Encoding]::new($false))
+        $digest = (Get-FileHash -LiteralPath $indexPathInView -Algorithm SHA256).Hash.ToLowerInvariant()
+        "$digest  $platform/package-index.json"
     }
+    # Keep paths relative to the downloaded views and line endings portable.
+    [IO.File]::WriteAllText((Join-Path $stage 'SHA256SUMS.txt'), ($checksums -join "`n") + "`n", [Text.UTF8Encoding]::new($false))
     [IO.Directory]::Move($stage, $destination)
 }
 finally {

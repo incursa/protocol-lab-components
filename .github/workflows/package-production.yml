@@ -129,6 +129,26 @@ jobs:
           ./scripts/package/Test-ProtocolLabPlatformViews.ps1 `
             -IndexPath artifacts/packages/package-index.json `
             -OutputRoot artifacts/platform-views
+          $index = Get-Content -Raw -LiteralPath artifacts/packages/package-index.json | ConvertFrom-Json
+          if ($index.repository.commit -cne $env:GITHUB_SHA) { throw 'Package source differs from the checked-out revision.' }
+          $digest = (Get-FileHash -LiteralPath artifacts/packages/package-index.json -Algorithm SHA256).Hash.ToLowerInvariant()
+          @(
+            "### Component indexes for $env:GITHUB_SHA"
+            ''
+            'SHA-256 of the full index and each platform view'
+            ''
+            '```'
+            "$digest  package-index.json"
+            Get-Content -LiteralPath artifacts/platform-views/SHA256SUMS.txt
+            '```'
+          ) >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Upload verified platform indexes separately from component archives
+        uses: actions/upload-artifact@v7
+        with:
+          name: protocol-lab-platform-views
+          if-no-files-found: error
+          path: artifacts/platform-views/
 
       - name: Upload package production artifacts
         uses: actions/upload-artifact@v7
